@@ -7,10 +7,30 @@
 <meta name="description" content="Prayer times, Qibla, tasbih dhikr goals, habits, golden days, family circle, 100 features, widgets, and mosque donations on SabrGrid.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0b1430">
+<script>
+  try {
+    var rawS = localStorage.getItem('sabrgrid_state_v1');
+    var parsedS = rawS ? JSON.parse(rawS) : null;
+    var activeUser = String((parsedS && parsedS.username) || '').trim();
+    var signedInInit = Boolean(activeUser);
+    if (signedInInit) {
+      var perUserRaw = localStorage.getItem('sabrgrid_user_state_' + activeUser.toLowerCase());
+      var perUserObj = perUserRaw ? JSON.parse(perUserRaw) : parsedS;
+      signedInInit = Boolean(perUserObj && String(perUserObj.username || '').trim());
+    }
+    document.documentElement.classList.add(signedInInit ? 'sg-init-in' : 'sg-init-out');
+  } catch (e) {
+    document.documentElement.classList.add('sg-init-out');
+  }
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
+  html.sg-init-out #appShell,
+  body.sabrgrid-signed-out #appShell { display: none !important; }
+  html.sg-init-in #authEntryScreen,
+  body.sabrgrid-signed-in #authEntryScreen { display: none !important; }
   :root {
     --gold1: #f7d98b;
     --gold2: #d9a441;
@@ -172,7 +192,7 @@
   </section>
 
   <!-- Main Application Shell -->
-  <div id="appShell" class="hidden mx-auto max-w-6xl">
+  <div id="appShell" style="display:none" class="hidden mx-auto max-w-6xl">
     <!-- Top Header -->
     <header class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-5 shadow-xl backdrop-blur">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -259,29 +279,12 @@
         <span>👑 <strong>SabrGrid Owner Perks:</strong> Delete/pin Duʿā posts, set or wipe the Shared Dhikr wall, add/clear Family Circle members, jump to Makkah Qibla, cycle widget sizes &amp; add +£500 Owner Fund matches.</span>
         <span id="ownerBenefitStatusTag" class="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white">OWNER PERKS</span>
       </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="ownerClearDuasBtn" type="button" class="rounded-xl border border-[#f3c558]/45 bg-[#070b18]/80 px-3 py-1 text-[11px] font-extrabold text-[#fbe3a0] hover:bg-[#070b18] transition cursor-pointer">
-            Clear Duʿā Wall
-          </button>
-          <button id="ownerSetSharedBaseBtn" type="button" class="rounded-xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3 py-1 text-[11px] font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
-            Set Shared Dhikr Total
-          </button>
-          <button id="ownerForceAddFamilyBtn" type="button" class="rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold text-emerald-200 hover:bg-emerald-500/25 transition cursor-pointer">
-            + Add Any Family Member
-          </button>
-        </div>
-      </div>
-
-      <!-- Owner Benefits Summary Strip -->
-      <div id="ownerBenefitsBanner" class="hidden mt-2.5 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-[11px] font-bold text-emerald-200 flex flex-wrap items-center justify-between gap-2">
-        <span>👑 <strong>SabrGrid Owner Access:</strong> Delete any Duʿā post, set the community dhikr counter base, and add any member to your Family Circle directly.</span>
-        <span id="ownerBenefitStatusTag" class="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white">OWNER ACCESS</span>
-      </div>
 
       <!-- Navigation Tabs -->
       <nav aria-label="Primary sections" class="mt-4 flex gap-2 overflow-x-auto pb-1">
         <button type="button" data-tab="habits" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">✨ Habits &amp; Grid</button>
         <button type="button" data-tab="prayer" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">🕌 Prayer &amp; Qibla</button>
+        <button type="button" data-tab="alarms" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">⏰ Alarms</button>
         <button type="button" data-tab="dhikr" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">📿 Dhikr &amp; Tasbīḥ</button>
         <button type="button" data-tab="family" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">👨‍👩‍👧 Family &amp; Duʿā</button>
         <button type="button" data-tab="quran" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">📖 Quran</button>
@@ -381,6 +384,31 @@
             <span class="absolute rounded-full bg-[#0b1430] px-1.5 py-0.5 text-[10px] font-extrabold text-[#fbe3a0] border border-[#f3c558]/30">🕋</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- NEW TAB: SALAH ALARMS -->
+    <section id="tab-alarms" class="tab-panel hidden mt-4 space-y-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Salah Alarms</h2>
+            <p id="alarmsLocationSubtitle" class="text-xs text-[#f4ede0]/65">Set alarms for each daily Salah based on your selected location's prayer times or a custom time.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="syncAlarmsToPrayerBtn" type="button" class="rounded-2xl border border-[#f3c558]/40 bg-[#f3c558]/15 px-3.5 py-2 text-xs font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer">
+              Sync All to Prayer Times
+            </button>
+            <button id="syncDeviceAlarmsBtn" type="button" class="rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3.5 py-2 text-xs font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+              📲 Sync to Device Alarms
+            </button>
+            <button id="testAlarmChimeBtn" type="button" class="rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer">
+              🔔 Test Chime
+            </button>
+          </div>
+        </div>
+
+        <div id="salahAlarmsGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -506,6 +534,11 @@
               aria-label="Select Surah"
               class="rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#f3c558] focus:outline-none"
             ></select>
+            <select
+              id="quranReciterSelect"
+              aria-label="Select Reciter"
+              class="rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#f3c558] focus:outline-none"
+            ></select>
             <button
               id="quranToggleTranslationBtn"
               type="button"
@@ -521,7 +554,21 @@
             <div id="quranSurahHeaderTitle" class="text-base sm:text-lg font-extrabold text-[#fbe3a0]">1. Al-Fātiḥah · الفاتحة</div>
             <div id="quranSurahHeaderMeta" class="text-[11px] text-[#f4ede0]/65">Select a surah above to read.</div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="quranPlaySurahBtn"
+              type="button"
+              class="rounded-xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3.5 py-1.5 text-xs font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer"
+            >
+              ▶ Play Surah
+            </button>
+            <button
+              id="quranStopAudioBtn"
+              type="button"
+              class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              ⏹ Stop
+            </button>
             <button
               id="quranPrevSurahBtn"
               type="button"
@@ -537,6 +584,11 @@
               Next →
             </button>
           </div>
+        </div>
+
+        <div id="quranAudioNowPlaying" class="hidden mt-3 rounded-2xl border border-[#f3c558]/30 bg-[#f3c558]/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="quranNowPlayingLabel" class="font-bold text-[#fbe3a0]">Ready to play</span>
+          <audio id="quranAudioPlayer" controls preload="none" class="h-8 max-w-full"></audio>
         </div>
 
         <div id="quranVersesContainer" class="mt-4 space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
@@ -795,6 +847,31 @@
         'Focus Mode Auto-Silence', 'Weekly Dhikr Growth Curve', 'Custom Habit Reordering', 'Complete SabrGrid Suite'
       ];
       const CATEGORIES = ['Salah & Qibla', 'Dhikr & Qurʾān', 'Habits & Streaks', 'Family & Duʿā', 'Widget & Focus'];
+      const QURAN_SURAH_NAMES = [
+        'Al-Fātiḥah (The Opening)', 'Al-Baqarah (The Cow)', 'Āl ʿImrān (Family of Imran)', 'An-Nisāʾ (Women)', 'Al-Māʾidah (The Table Spread)',
+        'Al-Anʿām (Cattle)', 'Al-Aʿrāf (The Heights)', 'Al-Anfāl (Spoils of War)', 'At-Tawbah (Repentance)', 'Yūnus (Jonah)',
+        'Hūd', 'Yūsuf (Joseph)', 'Ar-Raʿd (Thunder)', 'Ibrāhīm (Abraham)', 'Al-Ḥijr (Rocky Tract)',
+        'An-Naḥl (The Bee)', 'Al-Isrāʾ (Night Journey)', 'Al-Kahf (The Cave)', 'Maryam', 'Ṭā-Hā',
+        'Al-Anbiyāʾ (Prophets)', 'Al-Ḥajj (Pilgrimage)', 'Al-Muʾminūn (Believers)', 'An-Nūr (Light)', 'Al-Furqān (Criterion)',
+        'Ash-Shuʿarāʾ (Poets)', 'An-Naml (Ant)', 'Al-Qaṣaṣ (Stories)', 'Al-ʿAnkabūt (Spider)', 'Ar-Rūm (Romans)',
+        'Luqmān', 'As-Sajdah (Prostration)', 'Al-Aḥzāb (Combined Forces)', 'Sabaʾ (Sheba)', 'Fāṭir (Originator)',
+        'Yā-Sīn', 'Aṣ-Ṣāffāt (Aligned Ranks)', 'Ṣād', 'Az-Zumar (Groups)', 'Ghāfir (Forgiver)',
+        'Fuṣṣilat (Explained in Detail)', 'Ash-Shūrā (Consultation)', 'Az-Zukhruf (Gold Adornments)', 'Ad-Dukhān (Smoke)', 'Al-Jāthiyah (Kneeling)',
+        'Al-Aḥqāf (Sand Dunes)', 'Muḥammad', 'Al-Fatḥ (Victory)', 'Al-Ḥujurāt (Rooms)', 'Qāf',
+        'Adh-Dhāriyāt (Winnowing Winds)', 'Aṭ-Ṭūr (Mount)', 'An-Najm (Star)', 'Al-Qamar (Moon)', 'Ar-Raḥmān (Most Merciful)',
+        'Al-Wāqiʿah (Inevitable Event)', 'Al-Ḥadīd (Iron)', 'Al-Mujādilah (Pleading Woman)', 'Al-Ḥashr (Exile)', 'Al-Mumtaḥanah (Examined Woman)',
+        'Aṣ-Ṣaff (Ranks)', 'Al-Jumuʿah (Friday)', 'Al-Munāfiqūn (Hypocrites)', 'At-Taghābun (Mutual Loss & Gain)', 'Aṭ-Ṭalāq (Divorce)',
+        'At-Taḥrīm (Prohibition)', 'Al-Mulk (Sovereignty)', 'Al-Qalam (Pen)', 'Al-Ḥāqqah (Reality)', 'Al-Maʿārij (Ascending Stairways)',
+        'Nūḥ', 'Al-Jinn', 'Al-Muzzammil (Enwrapped)', 'Al-Muddaththir (Cloaked)', 'Al-Qiyāmah (Resurrection)',
+        'Al-Insān (Man)', 'Al-Mursalāt (Emissaries)', 'An-Nabaʾ (Tidings)', 'An-Nāziʿāt (Those Who Pull Out)', 'ʿAbasa (Frowned)',
+        'At-Takwīr (Overthrowing)', 'Al-Infiṭār (Cleaving)', 'Al-Muṭaffifīn (Defrauding)', 'Al-Inshiqāq (Sundering)', 'Al-Burūj (Constellations)',
+        'Aṭ-Ṭāriq (Nightcomer)', 'Al-Aʿlā (Most High)', 'Al-Ghāshiyah (Overwhelming)', 'Al-Fajr (Dawn)', 'Al-Balad (City)',
+        'Ash-Shams (Sun)', 'Al-Layl (Night)', 'Aḍ-Ḍuḥā (Morning Hours)', 'Ash-Sharḥ (Relief)', 'At-Tīn (Fig)',
+        'Al-ʿAlaq (Clot)', 'Al-Qadr (Power)', 'Al-Bayyinah (Clear Proof)', 'Az-Zalzalah (Earthquake)', 'Al-ʿĀdiyāt (Courser)',
+        'Al-Qāriʿah (Calamity)', 'At-Takāthur (Rivalry in Worldly Increase)', 'Al-ʿAṣr (Declining Day)', 'Al-Humazah (Slanderer)', 'Al-Fīl (Elephant)',
+        'Quraysh', 'Al-Māʿūn (Small Kindnesses)', 'Al-Kawthar (Abundance)', 'Al-Kāfirūn (Disbelievers)', 'An-Naṣr (Divine Support)',
+        'Al-Masad (Palm Fiber)', 'Al-Ikhlāṣ (Sincerity)', 'Al-Falaq (Daybreak)', 'An-Nās (Mankind)'
+      ];
       const HUNDRED_FEATURES = RAW_FEATURE_NAMES.map((title, idx) => {
         const number = idx + 1;
         return {
@@ -1187,6 +1264,13 @@
           customLocation: null,
           qiblaBearing: 118,
           prayerLogsByDay: {},
+          salahAlarms: {
+            Fajr: { enabled: false, time: '05:24', usePrayerTime: true, label: 'Fajr Alarm' },
+            Dhuhr: { enabled: false, time: '12:26', usePrayerTime: true, label: 'Dhuhr Alarm' },
+            Asr: { enabled: false, time: '15:36', usePrayerTime: true, label: 'Asr Alarm' },
+            Maghrib: { enabled: false, time: '17:52', usePrayerTime: true, label: 'Maghrib Alarm' },
+            Isha: { enabled: false, time: '19:22', usePrayerTime: true, label: 'Isha Alarm' }
+          },
           tasbihWeek: 1,
           tasbihCounts: { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 },
           sharedDhikrBase: 0,
@@ -1195,6 +1279,7 @@
           familyMembers: [],
           duas: [],
           quranSurah: 1,
+          quranReciter: 'ar.alafasy',
           quranShowTranslation: true,
           widgetSize: 'small',
           featureSearch: '',
@@ -1219,25 +1304,91 @@
         } catch (e) {}
       }
 
+      function getUserStorageKey(uname) {
+        const clean = String(uname || '').trim().toLowerCase();
+        return clean ? `sabrgrid_user_state_${clean}` : '';
+      }
+
+      function hydrateStateFromObject(parsed, fallbackUsername = '', fallbackUserId = '') {
+        const fresh = createDefaultState();
+        const mergedChecks = {};
+        Object.keys(fresh.checksByDay).forEach(k => {
+          mergedChecks[k] = Array.isArray(parsed && parsed.checksByDay && parsed.checksByDay[k]) ? parsed.checksByDay[k] : [];
+        });
+        const userEnabledFeatures = Array.isArray(parsed && parsed.enabledFeatures)
+          ? parsed.enabledFeatures.filter(id => HUNDRED_FEATURES.some(f => f.id === id))
+          : [];
+        const normalizedMembers = Array.isArray(parsed && parsed.familyMembers)
+          ? parsed.familyMembers.map((m, idx) => ({
+              id: m.id || `fam-${idx}`,
+              username: String(m.username || 'member'),
+              userId: String(m.userId || generateUserId(m.username || 'member')),
+              status: String(m.status || 'Family Member'),
+              dhikrCount: Math.max(0, Number(m.dhikrCount) || 0),
+              prayers: Object.assign(
+                { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false },
+                (m && typeof m.prayers === 'object' && m.prayers) || {}
+              )
+            }))
+          : [];
+
+        const hydrated = Object.assign(fresh, parsed || {}, {
+          username: fallbackUsername || String((parsed && parsed.username) || ''),
+          userId: fallbackUserId || String((parsed && parsed.userId) || ''),
+          checksByDay: mergedChecks,
+          prayerLogsByDay: parsed && typeof parsed.prayerLogsByDay === 'object' && parsed.prayerLogsByDay ? parsed.prayerLogsByDay : {},
+          salahAlarms: Object.assign({}, fresh.salahAlarms, parsed && typeof parsed.salahAlarms === 'object' ? parsed.salahAlarms : {}),
+          sharedDhikrEntries: Array.isArray(parsed && parsed.sharedDhikrEntries) ? parsed.sharedDhikrEntries : [],
+          familyMembers: normalizedMembers,
+          duas: Array.isArray(parsed && parsed.duas) ? parsed.duas : [],
+          donations: Array.isArray(parsed && parsed.donations) ? parsed.donations : [],
+          enabledFeatures: userEnabledFeatures
+        });
+
+        if (!hydrated.username) {
+          hydrated.tasbihCounts = { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 };
+          hydrated.sharedDhikrBase = 0;
+          hydrated.sharedDhikrUserAdded = 0;
+          hydrated.sharedDhikrEntries = [];
+          hydrated.familyMembers = [];
+          hydrated.duas = [];
+          hydrated.donations = [];
+          hydrated.enabledFeatures = [];
+        }
+        return hydrated;
+      }
+
+      function loadStateForUser(uname, uid = '') {
+        const key = getUserStorageKey(uname);
+        if (!key) return createDefaultState();
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            return hydrateStateFromObject(JSON.parse(raw), uname, uid);
+          }
+          // Migrate legacy single-state only if it belongs to this exact user
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            if (String((legacyParsed && legacyParsed.username) || '').trim().toLowerCase() === String(uname || '').trim().toLowerCase()) {
+              return hydrateStateFromObject(legacyParsed, uname, uid);
+            }
+          }
+        } catch (e) {}
+        const brandNew = createDefaultState();
+        brandNew.username = uname;
+        brandNew.userId = uid || generateUserId(uname);
+        return brandNew;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return createDefaultState();
           const parsed = JSON.parse(raw);
-          const fresh = createDefaultState();
-          const mergedChecks = {};
-          Object.keys(fresh.checksByDay).forEach(k => {
-            mergedChecks[k] = Array.isArray(parsed.checksByDay && parsed.checksByDay[k]) ? parsed.checksByDay[k] : [];
-          });
-          const userEnabledFeatures = Array.isArray(parsed.enabledFeatures)
-            ? parsed.enabledFeatures.filter(id => HUNDRED_FEATURES.some(f => f.id === id))
-            : [];
-          return Object.assign(fresh, parsed, {
-            checksByDay: mergedChecks,
-            prayerLogsByDay: parsed && typeof parsed.prayerLogsByDay === 'object' && parsed.prayerLogsByDay ? parsed.prayerLogsByDay : {},
-            sharedDhikrEntries: Array.isArray(parsed && parsed.sharedDhikrEntries) ? parsed.sharedDhikrEntries : [],
-            enabledFeatures: userEnabledFeatures
-          });
+          const activeUser = String((parsed && parsed.username) || '').trim();
+          if (!activeUser) return createDefaultState();
+          return loadStateForUser(activeUser, String((parsed && parsed.userId) || ''));
         } catch (e) {
           return createDefaultState();
         }
@@ -1245,7 +1396,19 @@
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const activeUser = String((state && state.username) || '').trim();
+          if (activeUser) {
+            localStorage.setItem(getUserStorageKey(activeUser), JSON.stringify(state));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              username: state.username,
+              userId: state.userId
+            }));
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              username: '',
+              userId: ''
+            }));
+          }
         } catch (e) {}
       }
 
@@ -1255,7 +1418,13 @@
       let pendingPledge = null;
 
       function isOwnerAccount(currentState = state) {
-        return (currentState.username || '').trim().toLowerCase() === 'sabrgrid';
+        return String((currentState && currentState.username) || '').trim().toLowerCase() === 'sabrgrid';
+      }
+
+      function requireOwnerAccount(actionName = 'This owner perk') {
+        if (isOwnerAccount(state)) return true;
+        showPopup('SabrGrid Owner Perk Only', `${actionName} is exclusive to the SabrGrid account.`);
+        return false;
       }
 
       function generateUserId(seedText = '') {
@@ -1391,21 +1560,247 @@
         return `${String(cityDate.getHours()).padStart(2, '0')}:${String(cityDate.getMinutes()).padStart(2, '0')}`;
       }
 
-      function populateCitySelectOptions() {
-        const citySel = document.getElementById('citySelect');
-        if (!citySel) return;
-        citySel.innerHTML = '';
-        if (state.customLocation && state.customLocation.label) {
-          const customOpt = document.createElement('option');
-          customOpt.value = '__custom__';
-          customOpt.textContent = `Custom: ${state.customLocation.label}`;
-          citySel.appendChild(customOpt);
+      function playGentleAlarmChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const startAt = ctx.currentTime + idx * 0.18;
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.08, startAt + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 0.48);
+          });
+          setTimeout(() => {
+            if (ctx && typeof ctx.close === 'function') ctx.close().catch(() => {});
+          }, 1400);
+        } catch (_) {}
+      }
+
+      let lastTriggeredAlarmKey = '';
+      function checkSalahAlarmsTick() {
+        if (!state.salahAlarms || typeof state.salahAlarms !== 'object') return;
+        const loc = getActiveLocationProfile();
+        const currentClock = getCityCurrentTimeFormatted(loc);
+        const dayKey = getLast7DayKeys()[0];
+
+        OBLIGATORY_PRAYERS.forEach(pName => {
+          const cfg = state.salahAlarms[pName];
+          if (!cfg || !cfg.enabled) return;
+          const targetTime = cfg.usePrayerTime && loc.times && loc.times[pName]
+            ? loc.times[pName]
+            : (cfg.time || '00:00');
+          if (targetTime === currentClock) {
+            const triggerKey = `${dayKey}|${pName}|${currentClock}`;
+            if (lastTriggeredAlarmKey !== triggerKey) {
+              lastTriggeredAlarmKey = triggerKey;
+              playGentleAlarmChime();
+              if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                  new Notification(`⏰ ${pName} Salah Alarm`, {
+                    body: `It is ${currentClock} (${loc.label}) — time for ${pName}.`
+                  });
+                } catch (_) {}
+              }
+              showPopup(`⏰ ${pName} Salah Alarm`, `It is ${currentClock} (${loc.label}) — time for ${pName}.`);
+            }
+          }
+        });
+      }
+
+      function buildDeviceAlarmICS(alarmEntries, locLabel) {
+        const now = new Date();
+        const pad2 = n => String(n).padStart(2, '0');
+        const stamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//SabrGrid//Salah Alarms//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH'
+        ];
+
+        alarmEntries.forEach(({ prayerName, time }) => {
+          const parts = String(time || '05:00').split(':').map(Number);
+          const hh = pad2(Math.max(0, Math.min(23, parts[0] || 0)));
+          const mm = pad2(Math.max(0, Math.min(59, parts[1] || 0)));
+          const dtStart = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}T${hh}${mm}00`;
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:sabrgrid-${prayerName.toLowerCase()}-${dtStart}@sabrgrid.app`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART:${dtStart}`,
+            `SUMMARY:🕌 ${prayerName} Salah Alarm (${locLabel})`,
+            `DESCRIPTION:SabrGrid Salah Alarm for ${prayerName} at ${hh}:${mm} in ${locLabel}.`,
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${prayerName} Salah Alarm`,
+            'TRIGGER:-PT0M',
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        });
+
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function syncAlarmsWithDevice() {
+        const loc = getActiveLocationProfile();
+        const enabledAlarms = [];
+        OBLIGATORY_PRAYERS.forEach(pName => {
+          const prayerTime = (loc.times && loc.times[pName]) ? loc.times[pName] : '05:00';
+          const cfg = Object.assign({ enabled: false, time: prayerTime, usePrayerTime: true }, (state.salahAlarms && state.salahAlarms[pName]) || {});
+          const activeTime = cfg.usePrayerTime ? prayerTime : (cfg.time || prayerTime);
+          if (cfg.enabled) {
+            enabledAlarms.push({ prayerName: pName, time: activeTime });
+          }
+        });
+
+        const targets = enabledAlarms.length
+          ? enabledAlarms
+          : OBLIGATORY_PRAYERS.map(pName => ({
+              prayerName: pName,
+              time: (loc.times && loc.times[pName]) ? loc.times[pName] : '05:00'
+            }));
+
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { Notification.requestPermission().catch(() => {}); } catch (_) {}
         }
-        Object.entries(CITIES).forEach(([key, cfg]) => {
-          const opt = document.createElement('option');
-          opt.value = key;
-          opt.textContent = cfg.label;
-          citySel.appendChild(opt);
+
+        try {
+          const icsContent = buildDeviceAlarmICS(targets, loc.label);
+          const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `sabrgrid-salah-alarms.ics`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {}
+
+        const summaryText = targets.map(t => `${t.prayerName}: ${t.time}`).join(' · ');
+        showPopup(
+          'Device Alarm Sync Ready',
+          `Downloaded sabrgrid-salah-alarms.ics and enabled browser alarm notifications for ${loc.label} (${summaryText}). Open the downloaded calendar file on your phone/device to add the alarms directly into your device clock/calendar.`
+        );
+      }
+
+      function renderAlarmsSection() {
+        const loc = getActiveLocationProfile();
+        const subEl = document.getElementById('alarmsLocationSubtitle');
+        const gridEl = document.getElementById('salahAlarmsGrid');
+        if (subEl) {
+          subEl.textContent = `Location: ${loc.label} · Local time: ${getCityCurrentTimeFormatted(loc)}. Toggle or customize each Salah alarm below.`;
+        }
+        if (!gridEl) return;
+
+        if (!state.salahAlarms || typeof state.salahAlarms !== 'object') {
+          state.salahAlarms = {};
+        }
+
+        gridEl.innerHTML = '';
+        OBLIGATORY_PRAYERS.forEach(pName => {
+          const prayerTime = (loc.times && loc.times[pName]) ? loc.times[pName] : '05:00';
+          const currentCfg = Object.assign({
+            enabled: false,
+            time: prayerTime,
+            usePrayerTime: true
+          }, state.salahAlarms[pName]);
+          state.salahAlarms[pName] = currentCfg;
+
+          const activeAlarmTime = currentCfg.usePrayerTime ? prayerTime : (currentCfg.time || prayerTime);
+
+          const card = document.createElement('div');
+          card.className = [
+            'rounded-2xl border p-4 flex flex-col justify-between gap-3 transition',
+            currentCfg.enabled ? 'border-[#f3c558]/55 bg-[#f3c558]/10' : 'border-white/10 bg-[#070b18]/80'
+          ].join(' ');
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+          topRow.innerHTML = `
+            <div>
+              <div class="text-sm font-extrabold text-white">${pName} Alarm</div>
+              <div class="text-[11px] text-[#f4ede0]/65">Prayer time: <strong class="text-[#fbe3a0]">${prayerTime}</strong> · Alarm: <strong class="text-white">${activeAlarmTime}</strong></div>
+            </div>
+          `;
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = currentCfg.enabled
+            ? 'rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-[#07140b] cursor-pointer'
+            : 'rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/75 hover:border-[#f3c558]/40 cursor-pointer';
+          toggleBtn.textContent = currentCfg.enabled ? 'ON ✓' : 'OFF';
+          toggleBtn.addEventListener('click', () => {
+            currentCfg.enabled = !currentCfg.enabled;
+            state.salahAlarms[pName] = currentCfg;
+            saveState();
+            renderAlarmsSection();
+            showStatus(`${pName} alarm ${currentCfg.enabled ? `set for ${activeAlarmTime}` : 'turned off'}`);
+          });
+
+          topRow.appendChild(toggleBtn);
+          card.appendChild(topRow);
+
+          const controls = document.createElement('div');
+          controls.className = 'space-y-2 pt-2 border-t border-white/10';
+
+          const modeRow = document.createElement('div');
+          modeRow.className = 'flex items-center justify-between gap-2 text-xs';
+
+          const syncLabel = document.createElement('label');
+          syncLabel.className = 'inline-flex items-center gap-2 font-bold text-[#f4ede0]/85 cursor-pointer';
+          const syncCheckbox = document.createElement('input');
+          syncCheckbox.type = 'checkbox';
+          syncCheckbox.checked = Boolean(currentCfg.usePrayerTime);
+          syncCheckbox.className = 'accent-[#f3c558] cursor-pointer';
+
+          const timeInput = document.createElement('input');
+          timeInput.type = 'time';
+          timeInput.value = activeAlarmTime;
+          timeInput.className = 'rounded-xl border border-white/15 bg-[#0b1430] px-2.5 py-1 text-xs font-bold text-white focus:border-[#f3c558] focus:outline-none';
+
+          syncCheckbox.addEventListener('change', () => {
+            currentCfg.usePrayerTime = syncCheckbox.checked;
+            if (currentCfg.usePrayerTime) {
+              currentCfg.time = prayerTime;
+            }
+            state.salahAlarms[pName] = currentCfg;
+            saveState();
+            renderAlarmsSection();
+          });
+
+          timeInput.addEventListener('change', () => {
+            if (timeInput.value) {
+              currentCfg.time = timeInput.value;
+              currentCfg.usePrayerTime = false;
+              state.salahAlarms[pName] = currentCfg;
+              saveState();
+              renderAlarmsSection();
+            }
+          });
+
+          syncLabel.appendChild(syncCheckbox);
+          syncLabel.appendChild(document.createTextNode('Match Salah time'));
+          modeRow.appendChild(syncLabel);
+          modeRow.appendChild(timeInput);
+
+          controls.appendChild(modeRow);
+          card.appendChild(controls);
+          gridEl.appendChild(card);
         });
       }
 
@@ -1434,12 +1829,16 @@
             state.userId = expectedId;
             saveState();
           }
+        } else {
+          state.userId = '';
         }
+
         const headerUser = document.getElementById('headerUsername');
         const headerUserId = document.getElementById('headerUserId');
         const headerOwnerBadge = document.getElementById('headerOwnerBadge');
         const ownerPerksBar = document.getElementById('ownerPerksBar');
         const ownerBenefitsBanner = document.getElementById('ownerBenefitsBanner');
+
         if (headerUser) headerUser.textContent = state.username || 'Guest';
         if (headerUserId) headerUserId.textContent = state.userId || 'SG-000000';
         if (headerOwnerBadge) headerOwnerBadge.classList.toggle('hidden', !owner);
@@ -1589,26 +1988,40 @@
       }
 
       function renderPrayerSection() {
-        populateCitySelectOptions();
         const citySel = document.getElementById('citySelect');
-        const city = getActiveLocationProfile();
+        const loc = getActiveLocationProfile();
+        const cityKey = state.city in CITIES ? state.city : 'manchester';
+
         if (citySel) {
-          citySel.value = (state.customLocation && state.customLocation.label)
-            ? '__custom__'
-            : (state.city in CITIES ? state.city : 'manchester');
+          citySel.innerHTML = '';
+          Object.entries(CITIES).forEach(([key, cfg]) => {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = cfg.label;
+            citySel.appendChild(opt);
+          });
+          if (state.customLocation && state.customLocation.label) {
+            const customOpt = document.createElement('option');
+            customOpt.value = '__custom__';
+            customOpt.textContent = `Custom: ${state.customLocation.label}`;
+            citySel.appendChild(customOpt);
+            citySel.value = '__custom__';
+          } else {
+            citySel.value = cityKey;
+          }
         }
 
         const todayKey = getLast7DayKeys()[0];
         const dayLogs = (state.prayerLogsByDay && typeof state.prayerLogsByDay[todayKey] === 'object' && state.prayerLogsByDay[todayKey])
           ? state.prayerLogsByDay[todayKey]
           : {};
-        const nowMins = getCityCurrentMinutes(city);
-        const nowClock = getCityCurrentTimeFormatted(city);
+        const nowMins = getCityCurrentMinutes(loc);
+        const nowClock = getCityCurrentTimeFormatted(loc);
 
         const grid = document.getElementById('prayerTimesGrid');
         if (grid) {
           grid.innerHTML = '';
-          Object.entries(city.times).forEach(([name, time]) => {
+          Object.entries(loc.times || {}).forEach(([name, time]) => {
             const isObligatory = OBLIGATORY_PRAYERS.includes(name);
             const prayerMins = parseTimeToMinutes(time);
             const hasStarted = nowMins >= prayerMins;
@@ -1645,12 +2058,12 @@
                   showStatus(`${name} already logged today at ${loggedAt}.`);
                   return;
                 }
-                const freshMins = getCityCurrentMinutes(city);
-                const freshClock = getCityCurrentTimeFormatted(city);
+                const freshMins = getCityCurrentMinutes(loc);
+                const freshClock = getCityCurrentTimeFormatted(loc);
                 if (freshMins < prayerMins) {
                   showPopup(
                     'Prayer Time Has Not Started',
-                    `${name} in ${city.label} begins at ${time}. Current local time in ${city.label} is ${freshClock}, so you cannot log ${name} until its start time has begun.`
+                    `${name} in ${loc.label} begins at ${time}. Current local time in ${loc.label} is ${freshClock}, so you cannot log ${name} until its start time has begun.`
                   );
                   return;
                 }
@@ -1663,7 +2076,7 @@
                 syncPrayerLogsToHabits(todayKey, name);
                 saveState();
                 renderAll();
-                showStatus(`Logged ${name} completed at ${freshClock} (${city.label}).`);
+                showStatus(`Logged ${name} completed at ${freshClock} (${loc.label}).`);
               });
 
               card.appendChild(logBtn);
@@ -1678,7 +2091,7 @@
         const qReadout = document.getElementById('qiblaReadout');
         const qNeedle = document.getElementById('qiblaNeedle');
         if (qInput) qInput.value = bearing;
-        if (qReadout) qReadout.textContent = `${bearing}° (${city.label} · Local ${nowClock})`;
+        if (qReadout) qReadout.textContent = `${bearing}° (${loc.label} · Local ${nowClock})`;
         if (qNeedle) qNeedle.style.transform = `rotate(${bearing}deg)`;
       }
 
@@ -1689,9 +2102,10 @@
           const c = state.tasbihCounts || {};
           return (Number(c.subhanallah) || 0) + (Number(c.alhamdulillah) || 0) + (Number(c.allahuakbar) || 0) + (Number(state.sharedDhikrUserAdded) || 0);
         }
-        let seed = 0;
-        for (let i = 0; i < target.length; i++) seed = (seed * 29 + target.charCodeAt(i)) % 250;
-        return 33 + seed;
+        const member = (Array.isArray(state.familyMembers) ? state.familyMembers : []).find(
+          m => String((m && m.username) || '').trim().toLowerCase() === target
+        );
+        return member ? Math.max(0, Number(member.dhikrCount) || 0) : 0;
       }
 
       function addSharedDhikrEntry(amount, areaText) {
@@ -1808,9 +2222,10 @@
         const duaList = document.getElementById('duaWallList');
         const members = Array.isArray(state.familyMembers) ? state.familyMembers : [];
         const duas = Array.isArray(state.duas) ? state.duas : [];
+        const owner = isOwnerAccount(state);
 
         if (quotaNote) {
-          quotaNote.textContent = `${members.length} registered family ${members.length === 1 ? 'member' : 'members'} connected by username.`;
+          quotaNote.textContent = `${members.length} family ${members.length === 1 ? 'member' : 'members'} in your circle · Track each member's daily Salah & Dhikr (starts at 0).`;
         }
 
         if (membersList) {
@@ -1820,15 +2235,25 @@
           } else {
             members.forEach(member => {
               const uname = member.username || 'member';
-              const dhikrTotal = getUserDhikrTotal(uname);
+              if (!member.prayers || typeof member.prayers !== 'object') {
+                member.prayers = { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false };
+              }
+              if (typeof member.dhikrCount !== 'number') {
+                member.dhikrCount = 0;
+              }
+              const prayersDoneCount = OBLIGATORY_PRAYERS.filter(p => Boolean(member.prayers[p])).length;
+
               const card = document.createElement('div');
-              card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-3.5 flex items-center justify-between gap-3';
+              card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-4 space-y-3';
+
+              const headerRow = document.createElement('div');
+              headerRow.className = 'flex items-center justify-between gap-2';
 
               const info = document.createElement('div');
               info.className = 'min-w-0';
               info.innerHTML = `
                 <div class="truncate text-sm font-extrabold text-white">@${uname}</div>
-                <div class="mt-0.5 text-[11px] text-[#f4ede0]/60">${member.status || 'Family Member'} · Dhikr: <strong class="text-[#fbe3a0]">${dhikrTotal.toLocaleString()}</strong></div>
+                <div class="mt-0.5 text-[11px] text-[#f4ede0]/65">Salah: <strong class="text-emerald-300">${prayersDoneCount}/5</strong> · Dhikr: <strong class="text-[#fbe3a0]">${Number(member.dhikrCount || 0).toLocaleString()}</strong></div>
               `;
 
               const removeBtn = document.createElement('button');
@@ -1843,8 +2268,80 @@
                 showStatus(`Removed @${uname} from Family Circle`);
               });
 
-              card.appendChild(info);
-              card.appendChild(removeBtn);
+              headerRow.appendChild(info);
+              headerRow.appendChild(removeBtn);
+              card.appendChild(headerRow);
+
+              // Per-member Salah toggles
+              const salahRow = document.createElement('div');
+              salahRow.className = 'flex flex-wrap gap-1.5';
+              OBLIGATORY_PRAYERS.forEach(pName => {
+                const isDone = Boolean(member.prayers[pName]);
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = isDone
+                  ? 'rounded-lg bg-emerald-500/25 border border-emerald-400/50 px-2 py-1 text-[10px] font-extrabold text-emerald-200 cursor-pointer'
+                  : 'rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-[#f4ede0]/60 hover:border-[#f3c558]/40 cursor-pointer';
+                pBtn.textContent = `${isDone ? '✓ ' : ''}${pName}`;
+                pBtn.addEventListener('click', () => {
+                  member.prayers[pName] = !member.prayers[pName];
+                  saveState();
+                  renderFamilySection();
+                  showStatus(`${member.prayers[pName] ? 'Logged' : 'Unmarked'} ${pName} for @${uname}`);
+                });
+                salahRow.appendChild(pBtn);
+              });
+              card.appendChild(salahRow);
+
+              // Per-member Dhikr controls (starts at 0)
+              const dhikrRow = document.createElement('div');
+              dhikrRow.className = 'flex items-center justify-between gap-2 pt-2 border-t border-white/10';
+
+              const dhikrLabel = document.createElement('span');
+              dhikrLabel.className = 'text-xs font-extrabold text-[#fbe3a0]';
+              dhikrLabel.textContent = `Dhikr: ${Number(member.dhikrCount || 0).toLocaleString()}`;
+
+              const dhikrBtns = document.createElement('div');
+              dhikrBtns.className = 'flex items-center gap-1.5';
+
+              const add10Btn = document.createElement('button');
+              add10Btn.type = 'button';
+              add10Btn.className = 'rounded-lg border border-[#f3c558]/40 bg-[#f3c558]/15 px-2.5 py-1 text-[11px] font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 cursor-pointer';
+              add10Btn.textContent = '+10';
+              add10Btn.addEventListener('click', () => {
+                member.dhikrCount = (Number(member.dhikrCount) || 0) + 10;
+                saveState();
+                renderFamilySection();
+              });
+
+              const add33Btn = document.createElement('button');
+              add33Btn.type = 'button';
+              add33Btn.className = 'rounded-lg bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-2.5 py-1 text-[11px] font-extrabold text-[#1f1302] hover:brightness-105 cursor-pointer';
+              add33Btn.textContent = '+33';
+              add33Btn.addEventListener('click', () => {
+                member.dhikrCount = (Number(member.dhikrCount) || 0) + 33;
+                saveState();
+                renderFamilySection();
+              });
+
+              const resetDhikrBtn = document.createElement('button');
+              resetDhikrBtn.type = 'button';
+              resetDhikrBtn.className = 'rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-bold text-[#f4ede0]/70 hover:bg-white/10 cursor-pointer';
+              resetDhikrBtn.textContent = '0';
+              resetDhikrBtn.addEventListener('click', () => {
+                member.dhikrCount = 0;
+                saveState();
+                renderFamilySection();
+              });
+
+              dhikrBtns.appendChild(add10Btn);
+              dhikrBtns.appendChild(add33Btn);
+              dhikrBtns.appendChild(resetDhikrBtn);
+
+              dhikrRow.appendChild(dhikrLabel);
+              dhikrRow.appendChild(dhikrBtns);
+              card.appendChild(dhikrRow);
+
               membersList.appendChild(card);
             });
           }
@@ -1880,7 +2377,7 @@
               });
               actions.appendChild(ameenBtn);
 
-              if (isOwnerAccount(state)) {
+              if (owner) {
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'rounded-xl border border-rose-400/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-extrabold text-rose-200 hover:bg-rose-500/25 transition cursor-pointer';
@@ -1889,7 +2386,6 @@
                   state.duas = (state.duas || []).filter(d => d.id !== dua.id);
                   saveState();
                   renderFamilySection();
-                  renderWidgetSection();
                   showStatus('👑 Owner: Deleted Duʿā post');
                 });
                 actions.appendChild(delBtn);
@@ -1911,7 +2407,7 @@
         const doneToday = todayHabits.filter(h => checkedToday.includes(h.id)).length;
         const golden = isGoldenDay(todayKey, state);
         const streak = computeStreak(state);
-        const city = getActiveLocationProfile();
+        const loc = getActiveLocationProfile();
         const size = ['small', 'medium', 'large'].includes(state.widgetSize) ? state.widgetSize : 'small';
 
         document.querySelectorAll('.widget-size-btn').forEach(btn => {
@@ -1938,14 +2434,14 @@
             extra: `7-day grid active · ${state.username || 'Guest'}`
           },
           'w-prayer': {
-            primary: `Fajr ${city.times.Fajr} · Maghrib ${city.times.Maghrib}`,
-            secondary: city.label,
-            extra: `Dhuhr ${city.times.Dhuhr} · Asr ${city.times.Asr} · Isha ${city.times.Isha}`
+            primary: `Fajr ${loc.times.Fajr} · Maghrib ${loc.times.Maghrib}`,
+            secondary: loc.label,
+            extra: `Dhuhr ${loc.times.Dhuhr} · Asr ${loc.times.Asr} · Isha ${loc.times.Isha}`
           },
           'w-qibla': {
             primary: `🕋 ${Number(state.qiblaBearing) || 0}° Qibla`,
-            secondary: city.label,
-            extra: `Local time: ${getCityCurrentTimeFormatted(city)}`
+            secondary: loc.label,
+            extra: `Local time: ${getCityCurrentTimeFormatted(loc)}`
           },
           'w-tasbih': {
             primary: `📿 ${tasbihSum} Tasbīḥ Count`,
@@ -1964,7 +2460,7 @@
           },
           'w-family': {
             primary: `👨‍👩‍👧 ${(state.familyMembers || []).length} Family Members`,
-            secondary: 'Verified username circle',
+            secondary: 'Family circle active',
             extra: 'Track prayers & dhikr together'
           },
           'w-dua': {
@@ -1975,7 +2471,7 @@
           'w-tools': {
             primary: `⚡ ${enabledCount} / 100 Active`,
             secondary: 'All 100 features free',
-            extra: 'Browse all 100 free features in catalog'
+            extra: 'Browse all 100 features in catalog'
           },
           'w-donate': {
             primary: `🕌 £${totalDonations.toFixed(2)} Pledged`,
@@ -2046,26 +2542,6 @@
           summaryEl.textContent = `${enabledSet.size} of ${HUNDRED_FEATURES.length} features enabled · All 100 features are free`;
         }
 
-        const effectsSummaryEl = document.getElementById('activeFeatureEffectsSummary');
-        const effectsListEl = document.getElementById('activeFeatureEffectsList');
-        if (effectsSummaryEl && effectsListEl) {
-          const activeFeatures = HUNDRED_FEATURES.filter(f => enabledSet.has(f.id));
-          effectsSummaryEl.textContent = activeFeatures.length
-            ? `${activeFeatures.length} active ${activeFeatures.length === 1 ? 'feature is' : 'features are'} currently running on your account.`
-            : 'Enable any feature above to apply its live effect across SabrGrid.';
-          effectsListEl.innerHTML = '';
-          activeFeatures.forEach(feat => {
-            const info = getFeatureEffectInfo(feat);
-            const chip = document.createElement('div');
-            chip.className = 'inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 text-xs';
-            chip.innerHTML = `
-              <span class="font-extrabold text-white">#${feat.number} ${feat.title}</span>
-              <span class="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-200">${info.tag}</span>
-            `;
-            effectsListEl.appendChild(chip);
-          });
-        }
-
         const filtered = HUNDRED_FEATURES.filter(item => {
           const isDone = enabledSet.has(item.id);
           if (filter === 'done' && !isDone) return false;
@@ -2081,100 +2557,98 @@
         gridEl.innerHTML = '';
         if (!filtered.length) {
           gridEl.innerHTML = '<div class="col-span-full rounded-2xl border border-white/10 bg-[#070b18]/75 p-4 text-center text-xs text-[#f4ede0]/65">No matching features found.</div>';
-          return;
-        }
+        } else {
+          filtered.forEach(item => {
+            const isDone = enabledSet.has(item.id);
+            const effectInfo = getFeatureEffectInfo(item);
+            const card = document.createElement('div');
+            card.className = [
+              'flex items-center justify-between gap-2.5 rounded-2xl border p-3 transition',
+              isDone ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-white/10 bg-[#070b18]/75 hover:border-[#f3c558]/35'
+            ].join(' ');
 
-        filtered.forEach(item => {
-          const isDone = enabledSet.has(item.id);
-          const effectInfo = getFeatureEffectInfo(item);
-          const card = document.createElement('div');
-          card.className = [
-            'flex items-center justify-between gap-2.5 rounded-2xl border p-3 transition',
-            isDone ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-white/10 bg-[#070b18]/75 hover:border-[#f3c558]/35'
-          ].join(' ');
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
 
-          const info = document.createElement('div');
-          info.className = 'min-w-0';
+            const topMeta = document.createElement('div');
+            topMeta.className = 'flex items-center gap-1.5 flex-wrap';
 
-          const topMeta = document.createElement('div');
-          topMeta.className = 'flex items-center gap-1.5 flex-wrap';
+            const numSpan = document.createElement('span');
+            numSpan.className = 'text-[10px] font-extrabold text-[#f4ede0]/45';
+            numSpan.textContent = `#${item.number}`;
 
-          const numSpan = document.createElement('span');
-          numSpan.className = 'text-[10px] font-extrabold text-[#f4ede0]/45';
-          numSpan.textContent = `#${item.number}`;
+            const catSpan = document.createElement('span');
+            catSpan.className = 'rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#f4ede0]/70';
+            catSpan.textContent = item.category;
 
-          const catSpan = document.createElement('span');
-          catSpan.className = 'rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#f4ede0]/70';
-          catSpan.textContent = item.category;
+            const freeSpan = document.createElement('span');
+            freeSpan.className = 'free-pill rounded-full px-1.5 py-0.5 text-[9px] font-extrabold';
+            freeSpan.textContent = 'FREE';
 
-          const freeSpan = document.createElement('span');
-          freeSpan.className = 'free-pill rounded-full px-1.5 py-0.5 text-[9px] font-extrabold';
-          freeSpan.textContent = 'FREE';
+            topMeta.appendChild(numSpan);
+            topMeta.appendChild(catSpan);
+            topMeta.appendChild(freeSpan);
 
-          const effSpan = document.createElement('span');
-          effSpan.className = 'rounded-full bg-[#f3c558]/15 px-2 py-0.5 text-[9px] font-extrabold text-[#fbe3a0]';
-          effSpan.textContent = effectInfo.tag;
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'mt-1 truncate text-xs font-bold text-white';
+            titleDiv.textContent = item.title;
 
-          topMeta.appendChild(numSpan);
-          topMeta.appendChild(catSpan);
-          topMeta.appendChild(freeSpan);
-          topMeta.appendChild(effSpan);
+            const effDiv = document.createElement('div');
+            effDiv.className = 'mt-0.5 truncate text-[10px] font-bold text-[#fbe3a0]/85';
+            effDiv.textContent = `Effect: ${effectInfo.tag}`;
 
-          const titleDiv = document.createElement('div');
-          titleDiv.className = 'mt-1 truncate text-xs font-bold text-white';
-          titleDiv.textContent = item.title;
+            info.appendChild(topMeta);
+            info.appendChild(titleDiv);
+            info.appendChild(effDiv);
 
-          info.appendChild(topMeta);
-          info.appendChild(titleDiv);
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+            actionBtn.className = isDone
+              ? 'shrink-0 rounded-xl bg-emerald-500 px-2.5 py-1.5 text-[11px] font-extrabold text-[#07130b] hover:brightness-105 transition cursor-pointer'
+              : 'shrink-0 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-[#f4ede0]/85 hover:border-[#f3c558]/40 transition cursor-pointer';
+            actionBtn.textContent = isDone ? 'Enabled ✓' : 'Enable';
 
-          const btnGroup = document.createElement('div');
-          btnGroup.className = 'flex items-center gap-1.5 shrink-0';
-
-          if (isDone && typeof effectInfo.onEnable === 'function') {
-            const runBtn = document.createElement('button');
-            runBtn.type = 'button';
-            runBtn.className = 'rounded-xl border border-[#f3c558]/45 bg-[#f3c558]/15 px-2 py-1.5 text-[11px] font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer';
-            runBtn.textContent = 'Run';
-            runBtn.addEventListener('click', () => {
-              effectInfo.onEnable();
+            actionBtn.addEventListener('click', () => {
+              const nextSet = new Set(Array.isArray(state.enabledFeatures) ? state.enabledFeatures : []);
+              if (nextSet.has(item.id)) {
+                nextSet.delete(item.id);
+                state.habits = (state.habits || []).filter(h => h.id !== `h-feat-${item.number}`);
+                state.duas = (state.duas || []).filter(d => d.id !== `dua-feat-${item.number}`);
+                showStatus(`Disabled "${item.title}"`);
+              } else {
+                nextSet.add(item.id);
+                if (typeof effectInfo.onEnable === 'function') {
+                  effectInfo.onEnable();
+                }
+                showStatus(`Enabled "${item.title}" (${effectInfo.tag})`);
+              }
+              state.enabledFeatures = Array.from(nextSet);
               saveState();
               safeRenderAll();
-              showStatus(`Ran "${item.title}" (${effectInfo.tag})`);
             });
-            btnGroup.appendChild(runBtn);
-          }
 
-          const actionBtn = document.createElement('button');
-          actionBtn.type = 'button';
-          actionBtn.className = isDone
-            ? 'rounded-xl bg-emerald-500 px-2.5 py-1.5 text-[11px] font-extrabold text-[#07130b] hover:brightness-105 transition cursor-pointer'
-            : 'rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-[#f4ede0]/85 hover:border-[#f3c558]/40 transition cursor-pointer';
-          actionBtn.textContent = isDone ? 'Enabled ✓' : 'Enable';
-
-          actionBtn.addEventListener('click', () => {
-            const nextSet = new Set(Array.isArray(state.enabledFeatures) ? state.enabledFeatures : []);
-            if (nextSet.has(item.id)) {
-              nextSet.delete(item.id);
-              state.habits = (state.habits || []).filter(h => h.id !== `h-feat-${item.id}`);
-              state.duas = (state.duas || []).filter(d => d.id !== `dua-feat-${item.id}`);
-              showStatus(`Disabled "${item.title}"`);
-            } else {
-              nextSet.add(item.id);
-              if (typeof effectInfo.onEnable === 'function') {
-                effectInfo.onEnable();
-              }
-              showStatus(`Enabled "${item.title}" (${effectInfo.tag})`);
-            }
-            state.enabledFeatures = Array.from(nextSet);
-            saveState();
-            safeRenderAll();
+            card.appendChild(info);
+            card.appendChild(actionBtn);
+            gridEl.appendChild(card);
           });
+        }
 
-          btnGroup.appendChild(actionBtn);
-          card.appendChild(info);
-          card.appendChild(btnGroup);
-          gridEl.appendChild(card);
-        });
+        const effectsSummary = document.getElementById('activeFeatureEffectsSummary');
+        const effectsList = document.getElementById('activeFeatureEffectsList');
+        if (effectsSummary && effectsList) {
+          const activeItems = HUNDRED_FEATURES.filter(f => enabledSet.has(f.id));
+          effectsSummary.textContent = activeItems.length
+            ? `${activeItems.length} active feature ${activeItems.length === 1 ? 'effect is' : 'effects are'} currently applied.`
+            : 'Enable any feature above to apply its live effect across SabrGrid.';
+          effectsList.innerHTML = '';
+          activeItems.forEach(f => {
+            const eff = getFeatureEffectInfo(f);
+            const pill = document.createElement('span');
+            pill.className = 'rounded-xl border border-[#f3c558]/35 bg-[#f3c558]/10 px-2.5 py-1 text-[11px] font-bold text-[#fbe3a0]';
+            pill.textContent = `#${f.number} ${f.title} · ${eff.tag}`;
+            effectsList.appendChild(pill);
+          });
+        }
       }
 
       function renderDonationSection() {
@@ -2238,8 +2712,19 @@
         const appShell = document.getElementById('appShell');
         const isLoggedIn = Boolean((state.username || '').trim());
 
-        if (entryScreen) entryScreen.classList.toggle('hidden', isLoggedIn);
-        if (appShell) appShell.classList.toggle('hidden', !isLoggedIn);
+        document.body.classList.toggle('sabrgrid-signed-in', isLoggedIn);
+        document.body.classList.toggle('sabrgrid-signed-out', !isLoggedIn);
+
+        if (entryScreen) {
+          entryScreen.hidden = isLoggedIn;
+          entryScreen.classList.toggle('hidden', isLoggedIn);
+          entryScreen.style.display = isLoggedIn ? 'none' : '';
+        }
+        if (appShell) {
+          appShell.hidden = !isLoggedIn;
+          appShell.classList.toggle('hidden', !isLoggedIn);
+          appShell.style.display = isLoggedIn ? '' : 'none';
+        }
 
         const signupBtn = document.getElementById('entryModeSignupBtn');
         const loginBtn = document.getElementById('entryModeLoginBtn');
@@ -2317,9 +2802,18 @@
           };
           saveAccounts(accounts);
 
+          state = createDefaultState();
           state.username = username;
           state.userId = newUserId;
           saveState();
+          document.documentElement.classList.remove('sg-init-out');
+          document.documentElement.classList.add('sg-init-in');
+          const appShellEl = document.getElementById('appShell');
+          if (appShellEl) {
+            appShellEl.hidden = false;
+            appShellEl.classList.remove('hidden');
+            appShellEl.style.display = 'block';
+          }
           setActiveTab('habits');
           safeRenderAll();
           showStatus(`Welcome to SabrGrid, @${username} (ID: ${newUserId})`);
@@ -2332,132 +2826,137 @@
           return;
         }
         if (existing.password !== password) {
-          showPopup('Incorrect Password', `The password entered for "${username}" does not match.`);
+          showPopup('Incorrect Password', 'The password you entered does not match this account.');
           return;
         }
 
-        if (!existing.userId || key === 'sabrgrid') {
-          existing.userId = generateUserId(username);
-        }
-        saveAccounts(accounts);
-
+        const resolvedId = existing.userId || generateUserId(existing.username || username);
+        state = loadStateForUser(existing.username || username, resolvedId);
         state.username = existing.username || username;
-        state.userId = existing.userId;
+        state.userId = resolvedId;
         saveState();
+        document.documentElement.classList.remove('sg-init-out');
+        document.documentElement.classList.add('sg-init-in');
+        const appShellEl = document.getElementById('appShell');
+        if (appShellEl) {
+          appShellEl.hidden = false;
+          appShellEl.classList.remove('hidden');
+          appShellEl.style.display = 'block';
+        }
         setActiveTab(state.activeTab || 'habits');
         safeRenderAll();
-        showStatus(`Signed in as @${state.username}`);
+        showStatus(`Welcome back, @${state.username} (ID: ${resolvedId})`);
       }
 
-      function logoutUser() {
-        state.username = '';
-        state.userId = '';
-        saveState();
-        const accModal = document.getElementById('accountModal');
-        if (accModal) accModal.classList.add('hidden');
-        const uInp = document.getElementById('entryUsernameInput');
-        const pInp = document.getElementById('entryPasswordInput');
-        if (uInp) uInp.value = '';
-        if (pInp) pInp.value = '';
-        safeRenderAll();
-        showStatus('Logged out');
-      }
-
-      function renderAll() {
-        const streakEl = document.getElementById('headerStreakValue');
-        if (streakEl) {
-          const streak = computeStreak(state);
-          streakEl.textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
-        }
-        renderAuthScreen();
-        renderAccountAndProUI();
-        renderHabitsSection();
-        renderPrayerSection();
-        renderDhikrSection();
-        renderFamilySection();
-        renderQuranSection();
-        renderWidgetSection();
-        renderFeaturesCatalogSection();
-        renderDonationSection();
-        applyEnabledFeatureEffects();
-      }
-
-      function safeRenderAll() {
-        try {
-          renderAll();
-        } catch (err) {
-          console.error('SabrGrid render error:', err);
-          try {
-            renderFeaturesCatalogSection();
-          } catch (_) {}
-        }
-      }
-
-      function setActiveTab(tabName) {
-        const validTabs = ['habits', 'prayer', 'dhikr', 'family', 'quran', 'widget', 'tools', 'donate'];
-        const targetTab = validTabs.includes(tabName) ? tabName : 'habits';
-        state.activeTab = targetTab;
-        saveState();
-
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          const isActive = btn.dataset.tab === targetTab;
-          btn.className = isActive
-            ? 'tab-btn shrink-0 rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1f1302] shadow transition cursor-pointer'
-            : 'tab-btn shrink-0 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#f4ede0]/75 hover:bg-white/10 hover:text-white transition cursor-pointer';
-        });
-
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-          panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
-        });
-
-        if (targetTab === 'tools') {
-          renderFeaturesCatalogSection();
-        }
-        if (targetTab === 'quran') {
-          renderQuranSection();
-        }
-      }
-
-      const QURAN_SURAH_NAMES = [
-        'Al-Fatihah', 'Al-Baqarah', 'Ali \'Imran', 'An-Nisa', 'Al-Ma\'idah', 'Al-An\'am', 'Al-A\'raf', 'Al-Anfal',
-        'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', 'Ar-Ra\'d', 'Ibrahim', 'Al-Hijr', 'An-Nahl',
-        'Al-Isra', 'Al-Kahf', 'Maryam', 'Taha', 'Al-Anbiya', 'Al-Hajj', 'Al-Mu\'minun', 'An-Nur',
-        'Al-Furqan', 'Ash-Shu\'ara', 'An-Naml', 'Al-Qasas', 'Al-\'Ankabut', 'Ar-Rum', 'Luqman', 'As-Sajdah',
-        'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin', 'As-Saffat', 'Sad', 'Az-Zumar', 'Ghafir',
-        'Fussilat', 'Ash-Shura', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah', 'Al-Ahqaf', 'Muhammad', 'Al-Fath',
-        'Al-Hujurat', 'Qaf', 'Adh-Dhariyat', 'At-Tur', 'An-Najm', 'Al-Qamar', 'Ar-Rahman', 'Al-Waqi\'ah',
-        'Al-Hadid', 'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saff', 'Al-Jumu\'ah', 'Al-Munafiqun', 'At-Taghabun',
-        'At-Talaq', 'At-Tahrim', 'Al-Mulk', 'Al-Qalam', 'Al-Haqqah', 'Al-Ma\'arij', 'Nuh', 'Al-Jinn',
-        'Al-Muzzammil', 'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba', 'An-Nazi\'at', '\'Abasa',
-        'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin', 'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq', 'Al-A\'la', 'Al-Ghashiyah',
-        'Al-Fajr', 'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duhaa', 'Ash-Sharh', 'At-Tin', 'Al-\'Alaq',
-        'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', 'Al-\'Adiyat', 'Al-Qari\'ah', 'At-Takathur', 'Al-\'Asr', 'Al-Humazah',
-        'Al-Fil', 'Quraysh', 'Al-Ma\'un', 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas',
-        'Al-Falaq', 'An-Nas'
+      const QURAN_RECITERS = [
+        { id: 'ar.alafasy', name: 'Mishary Rashid Alafasy' },
+        { id: 'ar.abdulbasitmurattal', name: 'Abdul Basit (Murattal)' },
+        { id: 'ar.husary', name: 'Mahmoud Khalil Al-Husary' },
+        { id: 'ar.minshawi', name: 'Mohamed Siddiq El-Minshawi' },
+        { id: 'ar.mahermuaiqly', name: 'Maher Al Muaiqly' },
+        { id: 'ar.sudais', name: 'Abdur-Rahman As-Sudais' }
       ];
       const quranCache = {};
+      const quranAudioCache = {};
       let activeQuranFetchId = 0;
+      let quranPlaylist = [];
+      let quranPlaylistIndex = -1;
+
+      function getReciterLabel(reciterId) {
+        const found = QURAN_RECITERS.find(r => r.id === reciterId);
+        return found ? found.name : 'Mishary Rashid Alafasy';
+      }
 
       function populateQuranSelect() {
         const sel = document.getElementById('quranSurahSelect');
-        if (!sel || sel.options.length === QURAN_SURAH_NAMES.length) return;
-        sel.innerHTML = '';
-        QURAN_SURAH_NAMES.forEach((name, idx) => {
-          const opt = document.createElement('option');
-          opt.value = String(idx + 1);
-          opt.textContent = `${idx + 1}. ${name}`;
-          sel.appendChild(opt);
-        });
+        if (sel && sel.options.length !== QURAN_SURAH_NAMES.length) {
+          sel.innerHTML = '';
+          QURAN_SURAH_NAMES.forEach((name, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx + 1);
+            opt.textContent = `${idx + 1}. ${name}`;
+            sel.appendChild(opt);
+          });
+        }
+
+        const reciterSel = document.getElementById('quranReciterSelect');
+        if (reciterSel && reciterSel.options.length !== QURAN_RECITERS.length) {
+          reciterSel.innerHTML = '';
+          QURAN_RECITERS.forEach(rec => {
+            const opt = document.createElement('option');
+            opt.value = rec.id;
+            opt.textContent = `🎙️ ${rec.name}`;
+            reciterSel.appendChild(opt);
+          });
+        }
+      }
+
+      function stopQuranAudio() {
+        quranPlaylist = [];
+        quranPlaylistIndex = -1;
+        const player = document.getElementById('quranAudioPlayer');
+        const bar = document.getElementById('quranAudioNowPlaying');
+        if (player) {
+          player.pause();
+          player.removeAttribute('src');
+          player.load();
+        }
+        if (bar) bar.classList.add('hidden');
+      }
+
+      async function fetchSurahAudioUrls(surahNum, reciterId) {
+        const cacheKey = `${surahNum}|${reciterId}`;
+        if (quranAudioCache[cacheKey]) return quranAudioCache[cacheKey];
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${reciterId}`);
+        if (!res.ok) throw new Error('Audio fetch failed');
+        const json = await res.json();
+        const ayahs = json && json.data && Array.isArray(json.data.ayahs) ? json.data.ayahs : [];
+        const urls = ayahs.map(a => a.audio || (a.audioSecondary && a.audioSecondary[0]) || '').filter(Boolean);
+        quranAudioCache[cacheKey] = urls;
+        return urls;
+      }
+
+      async function playQuranAyah(surahNum, ayahIndex, autoAdvanceWholeSurah = false) {
+        const reciterId = state.quranReciter || 'ar.alafasy';
+        const reciterName = getReciterLabel(reciterId);
+        const bar = document.getElementById('quranAudioNowPlaying');
+        const label = document.getElementById('quranNowPlayingLabel');
+        const player = document.getElementById('quranAudioPlayer');
+        if (!player || !bar || !label) return;
+
+        try {
+          const urls = await fetchSurahAudioUrls(surahNum, reciterId);
+          if (!urls.length) {
+            showPopup('Audio Unavailable', `No audio stream was returned for ${reciterName} on Surah ${surahNum}.`);
+            return;
+          }
+          const safeIdx = Math.max(0, Math.min(urls.length - 1, Number(ayahIndex) || 0));
+          quranPlaylist = autoAdvanceWholeSurah ? urls : [urls[safeIdx]];
+          quranPlaylistIndex = autoAdvanceWholeSurah ? safeIdx : 0;
+
+          const activeUrl = quranPlaylist[quranPlaylistIndex];
+          bar.classList.remove('hidden');
+          label.textContent = `${reciterName} · Surah ${surahNum} · Āyah ${safeIdx + 1}`;
+          player.src = activeUrl;
+          await player.play();
+        } catch (err) {
+          showStatus('Could not start recitation audio right now.');
+        }
       }
 
       async function renderQuranSection() {
         populateQuranSelect();
         const surahNum = Math.max(1, Math.min(114, Number(state.quranSurah) || 1));
         state.quranSurah = surahNum;
+        const reciterId = state.quranReciter || 'ar.alafasy';
+        state.quranReciter = reciterId;
         const showTranslation = state.quranShowTranslation !== false;
 
         const sel = document.getElementById('quranSurahSelect');
         if (sel) sel.value = String(surahNum);
+
+        const recSel = document.getElementById('quranReciterSelect');
+        if (recSel) recSel.value = reciterId;
 
         const toggleBtn = document.getElementById('quranToggleTranslationBtn');
         if (toggleBtn) {
@@ -2478,19 +2977,39 @@
             headerTitle.textContent = `${data.number}. ${data.englishName} · ${data.arabicName}`;
           }
           if (headerMeta) {
-            headerMeta.textContent = `${data.revelationType} · ${data.verses.length} āyāt · Sahih International`;
+            headerMeta.textContent = `${data.revelationType} · ${data.verses.length} āyāt · Reciter: ${getReciterLabel(reciterId)}`;
           }
           container.innerHTML = '';
-          data.verses.forEach(v => {
+          data.verses.forEach((v, idx) => {
             const card = document.createElement('div');
             card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-4 space-y-2.5';
-            card.innerHTML = `
-              <div class="flex items-center justify-between gap-2">
-                <span class="rounded-full border border-[#f3c558]/30 bg-[#f3c558]/10 px-2.5 py-0.5 text-[11px] font-extrabold text-[#fbe3a0]">${data.number}:${v.numberInSurah}</span>
-              </div>
-              <div dir="rtl" class="text-right text-xl sm:text-2xl leading-loose font-bold text-[#fbe3a0]">${v.arabic}</div>
-              ${showTranslation ? `<div class="border-t border-white/10 pt-2.5 text-xs sm:text-sm leading-relaxed text-[#f4ede0]/85">${v.translation}</div>` : ''}
-            `;
+
+            const topBar = document.createElement('div');
+            topBar.className = 'flex items-center justify-between gap-2';
+            topBar.innerHTML = `<span class="rounded-full border border-[#f3c558]/30 bg-[#f3c558]/10 px-2.5 py-0.5 text-[11px] font-extrabold text-[#fbe3a0]">${data.number}:${v.numberInSurah}</span>`;
+
+            const playAyahBtn = document.createElement('button');
+            playAyahBtn.type = 'button';
+            playAyahBtn.className = 'rounded-xl border border-[#f3c558]/35 bg-[#f3c558]/10 px-2.5 py-1 text-[11px] font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/20 transition cursor-pointer';
+            playAyahBtn.textContent = '▶ Listen Āyah';
+            playAyahBtn.addEventListener('click', () => playQuranAyah(data.number, idx, false));
+            topBar.appendChild(playAyahBtn);
+
+            const arabicDiv = document.createElement('div');
+            arabicDiv.dir = 'rtl';
+            arabicDiv.className = 'text-right text-xl sm:text-2xl leading-loose font-bold text-[#fbe3a0]';
+            arabicDiv.textContent = v.arabic;
+
+            card.appendChild(topBar);
+            card.appendChild(arabicDiv);
+
+            if (showTranslation && v.translation) {
+              const transDiv = document.createElement('div');
+              transDiv.className = 'border-t border-white/10 pt-2.5 text-xs sm:text-sm leading-relaxed text-[#f4ede0]/85';
+              transDiv.textContent = v.translation;
+              card.appendChild(transDiv);
+            }
+
             container.appendChild(card);
           });
         };
@@ -2560,6 +3079,67 @@
         });
       }
 
+      function setActiveTab(tabName) {
+        const validTabs = ['habits', 'prayer', 'alarms', 'dhikr', 'family', 'quran', 'widget', 'tools', 'donate'];
+        const targetTab = validTabs.includes(tabName) ? tabName : 'habits';
+        state.activeTab = targetTab;
+        saveState();
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === targetTab;
+          btn.className = isActive
+            ? 'tab-btn shrink-0 rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1f1302] shadow transition cursor-pointer'
+            : 'tab-btn shrink-0 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#f4ede0]/75 hover:bg-white/10 hover:text-white transition cursor-pointer';
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          const panelTab = panel.id.replace(/^tab-/, '');
+          panel.classList.toggle('hidden', panelTab !== targetTab);
+        });
+
+        if (targetTab === 'quran') {
+          renderQuranSection();
+        }
+      }
+
+      function logoutUser() {
+        stopQuranAudio();
+        state = createDefaultState();
+        saveState();
+        document.documentElement.classList.remove('sg-init-in');
+        document.documentElement.classList.add('sg-init-out');
+        const acctModal = document.getElementById('accountModal');
+        if (acctModal) acctModal.classList.add('hidden');
+        renderAuthScreen();
+        showStatus('Logged out of SabrGrid');
+      }
+
+      function safeRenderAll() {
+        try {
+          const streakEl = document.getElementById('headerStreakValue');
+          if (streakEl) {
+            const s = computeStreak(state);
+            streakEl.textContent = `${s} ${s === 1 ? 'day' : 'days'}`;
+          }
+          renderAuthScreen();
+          renderAccountAndProUI();
+          applyEnabledFeatureEffects();
+          renderHabitsSection();
+          renderPrayerSection();
+          renderAlarmsSection();
+          renderDhikrSection();
+          renderFamilySection();
+          renderWidgetSection();
+          renderFeaturesCatalogSection();
+          renderDonationSection();
+          if (state.activeTab === 'quran') {
+            renderQuranSection();
+          }
+        } catch (err) {
+          console.error('SabrGrid render error:', err);
+        }
+      }
+
       bindPasswordToggle('toggleEntryPasswordBtn', 'entryPasswordInput');
       bindPasswordToggle('toggleModalPasswordBtn', 'modalPasswordInput');
 
@@ -2620,7 +3200,7 @@
       });
 
       bindEvent('ownerClearDuasBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Clearing the Duʿā Wall')) return;
         state.duas = [];
         saveState();
         safeRenderAll();
@@ -2628,7 +3208,7 @@
       });
 
       bindEvent('ownerPinAnnouncementBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Pinning an Owner Duʿā')) return;
         const inp = document.getElementById('duaInput');
         const customText = inp && inp.value.trim()
           ? inp.value.trim()
@@ -2647,7 +3227,7 @@
       });
 
       bindEvent('ownerSetSharedBaseBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Setting the Shared Dhikr total')) return;
         const amtInp = document.getElementById('customSharedDhikrInput');
         const currentTotal = Number(state.sharedDhikrBase || 0) + Number(state.sharedDhikrUserAdded || 0);
         const rawVal = amtInp && amtInp.value ? Math.floor(Number(amtInp.value)) : (currentTotal + 1000);
@@ -2661,7 +3241,7 @@
       });
 
       bindEvent('ownerClearSharedWallBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Wiping the Shared Dhikr wall')) return;
         state.sharedDhikrEntries = [];
         state.sharedDhikrBase = 0;
         state.sharedDhikrUserAdded = 0;
@@ -2671,7 +3251,7 @@
       });
 
       bindEvent('ownerForceAddFamilyBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Adding any Family Circle member')) return;
         const inp = document.getElementById('familyUsernameInput');
         const rawName = (inp && inp.value.trim().replace(/^@+/, '')) || `circle_${(state.familyMembers || []).length + 1}`;
         const already = (state.familyMembers || []).some(m => (m.username || '').toLowerCase() === rawName.toLowerCase());
@@ -2683,7 +3263,9 @@
           id: `fam-owner-${Date.now()}`,
           username: rawName,
           userId: generateUserId(rawName),
-          status: 'Owner Direct Member'
+          status: 'Owner Direct Member',
+          dhikrCount: 0,
+          prayers: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }
         });
         if (inp) inp.value = '';
         saveState();
@@ -2692,7 +3274,7 @@
       });
 
       bindEvent('ownerClearFamilyBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Clearing the Family Circle')) return;
         state.familyMembers = [];
         saveState();
         safeRenderAll();
@@ -2700,7 +3282,7 @@
       });
 
       bindEvent('ownerMakkahQiblaBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Jumping to Makkah Qibla (0°)')) return;
         state.customLocation = null;
         state.city = 'makkah';
         state.qiblaBearing = 0;
@@ -2710,7 +3292,7 @@
       });
 
       bindEvent('ownerCycleWidgetBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Cycling widget sizes')) return;
         const order = ['small', 'medium', 'large'];
         const nextIdx = (order.indexOf(state.widgetSize) + 1) % order.length;
         state.widgetSize = order[nextIdx];
@@ -2720,7 +3302,7 @@
       });
 
       bindEvent('ownerMatchFundBtn', 'click', () => {
-        if (!isOwnerAccount(state)) return;
+        if (!requireOwnerAccount('Adding an Owner Fund Match')) return;
         if (!Array.isArray(state.donations)) state.donations = [];
         state.donations.push({
           id: `don-owner-${Date.now()}`,
@@ -2746,7 +3328,9 @@
           id: `fam-owner-${Date.now()}`,
           username: rawName,
           userId: generateUserId(rawName),
-          status: 'Owner Added Member'
+          status: 'Owner Added Member',
+          dhikrCount: 0,
+          prayers: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }
         });
         if (inp) inp.value = '';
         saveState();
@@ -2799,7 +3383,32 @@
         }
         saveState();
         renderPrayerSection();
+        renderAlarmsSection();
         renderWidgetSection();
+      });
+
+      // Salah Alarms Bindings
+      bindEvent('syncAlarmsToPrayerBtn', 'click', () => {
+        const loc = getActiveLocationProfile();
+        if (!state.salahAlarms || typeof state.salahAlarms !== 'object') state.salahAlarms = {};
+        OBLIGATORY_PRAYERS.forEach(pName => {
+          const prev = state.salahAlarms[pName] || {};
+          state.salahAlarms[pName] = Object.assign({}, prev, {
+            time: (loc.times && loc.times[pName]) ? loc.times[pName] : (prev.time || '05:00'),
+            usePrayerTime: true,
+            enabled: true
+          });
+        });
+        saveState();
+        renderAlarmsSection();
+        showStatus(`All 5 Salah alarms synced to ${loc.label} times`);
+      });
+
+      bindEvent('syncDeviceAlarmsBtn', 'click', syncAlarmsWithDevice);
+
+      bindEvent('testAlarmChimeBtn', 'click', () => {
+        playGentleAlarmChime();
+        showStatus('🔔 Playing Salah alarm chime preview');
       });
 
       bindEvent('customLocationForm', 'submit', async e => {
@@ -2950,7 +3559,9 @@
           id: `fam-${Date.now()}`,
           username: foundAccount.username || uname,
           userId: foundAccount.userId || '',
-          status: 'Verified Family Member'
+          status: 'Verified Family Member',
+          dhikrCount: 0,
+          prayers: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }
         });
         if (inp) inp.value = '';
         saveState();
@@ -2989,11 +3600,45 @@
 
       // Quran Bindings
       bindEvent('quranSurahSelect', 'change', e => {
+        stopQuranAudio();
         state.quranSurah = Math.max(1, Math.min(114, Number(e.target.value) || 1));
         saveState();
         renderQuranSection();
       });
+      bindEvent('quranReciterSelect', 'change', e => {
+        stopQuranAudio();
+        state.quranReciter = e.target.value || 'ar.alafasy';
+        saveState();
+        renderQuranSection();
+        showStatus(`Reciter set to ${getReciterLabel(state.quranReciter)}`);
+      });
+      bindEvent('quranPlaySurahBtn', 'click', () => {
+        playQuranAyah(Number(state.quranSurah) || 1, 0, true);
+      });
+      bindEvent('quranStopAudioBtn', 'click', () => {
+        stopQuranAudio();
+        showStatus('Stopped Qurʾān audio');
+      });
+      const quranPlayerEl = document.getElementById('quranAudioPlayer');
+      if (quranPlayerEl) {
+        quranPlayerEl.addEventListener('ended', () => {
+          if (!quranPlaylist.length) return;
+          const nextIdx = quranPlaylistIndex + 1;
+          if (nextIdx < quranPlaylist.length) {
+            quranPlaylistIndex = nextIdx;
+            const label = document.getElementById('quranNowPlayingLabel');
+            if (label) {
+              label.textContent = `${getReciterLabel(state.quranReciter)} · Surah ${state.quranSurah} · Āyah ${nextIdx + 1}`;
+            }
+            quranPlayerEl.src = quranPlaylist[nextIdx];
+            quranPlayerEl.play().catch(() => {});
+          } else {
+            stopQuranAudio();
+          }
+        });
+      }
       bindEvent('quranPrevSurahBtn', 'click', () => {
+        stopQuranAudio();
         state.quranSurah = Math.max(1, (Number(state.quranSurah) || 1) - 1);
         saveState();
         renderQuranSection();
@@ -3114,8 +3759,13 @@
 
       function bootApp() {
         try {
+          const isLoggedIn = Boolean((state.username || '').trim());
+          document.body.classList.toggle('sabrgrid-signed-in', isLoggedIn);
+          document.body.classList.toggle('sabrgrid-signed-out', !isLoggedIn);
           setActiveTab(state.activeTab || 'habits');
           safeRenderAll();
+          checkSalahAlarmsTick();
+          setInterval(checkSalahAlarmsTick, 15000);
         } catch (err) {
           console.error('SabrGrid boot error:', err);
         }
