@@ -1,0 +1,2448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SabrGrid — Salah, Dhikr, Habits, Family &amp; Donations</title>
+<meta name="description" content="Prayer times, Qibla, tasbih dhikr goals, habits, golden days, family circle, 100 features, widgets, and mosque donations on SabrGrid.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b1430">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  :root {
+    --gold1: #f7d98b;
+    --gold2: #d9a441;
+    --gold3: #b9842a;
+    --text: #f4ede0;
+    --text2: rgba(244, 237, 224, 0.68);
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    background:
+      radial-gradient(75% 42% at 50% 0%, rgba(224, 184, 112, 0.16), transparent 70%),
+      radial-gradient(120% 70% at 50% 110%, rgba(46, 62, 120, 0.52), transparent 70%),
+      linear-gradient(180deg, #0b1430 0%, #080d1f 48%, #05070f 100%);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  .gold-text {
+    background: linear-gradient(180deg, #fbeab8 10%, #e3b04f 60%, #c48f2f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #e0b870;
+  }
+  .golden-day-card {
+    border-color: rgba(247, 217, 139, 0.65) !important;
+    box-shadow: 0 0 0 1px rgba(247, 217, 139, 0.25), 0 18px 42px rgba(217, 164, 65, 0.18);
+  }
+  .pro-pill {
+    background: linear-gradient(135deg, #f7d98b, #d9a441);
+    color: #2b1a02;
+  }
+  html, body, nav, div, section {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  nav::-webkit-scrollbar,
+  div::-webkit-scrollbar,
+  section::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+</style>
+</head>
+<body class="p-3 sm:p-6">
+  <!-- Toast / Status Banner -->
+  <div id="statusToast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[calc(100%-2rem)] rounded-2xl border border-[#f3c558]/45 bg-[#0c142c]/95 px-4 py-3 text-xs sm:text-sm font-bold text-[#fbe3a0] shadow-2xl backdrop-blur">
+    <span id="statusToastText"></span>
+  </div>
+
+  <!-- Popup Alert Modal -->
+  <div id="popupMessageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl border border-[#f3c558]/45 bg-[#0b1430] p-5 shadow-2xl text-center">
+      <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#f3c558]/35 bg-[#f3c558]/15 text-lg font-extrabold text-[#fbe3a0]">!</div>
+      <h3 id="popupMessageTitle" class="mt-3 text-base font-extrabold text-white">Notice</h3>
+      <p id="popupMessageBody" class="mt-1.5 text-xs sm:text-sm text-[#f4ede0]/80 leading-relaxed"></p>
+      <button id="closePopupMessageBtn" type="button" class="mt-4 w-full rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-2.5 text-xs sm:text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <!-- Entry Screen: Sign Up / Log In First -->
+  <section id="authEntryScreen" class="mx-auto flex min-h-[90vh] max-w-md flex-col justify-center">
+    <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-5 sm:p-7 shadow-2xl backdrop-blur">
+      <div class="flex items-center gap-3">
+        <img
+          src="https://yt3.ggpht.com/Jqo7-vTbRoA_PXlL7HrroAr8f_l3XEEEqZ7tPCVj6PmNvAwO_w_49HuIh6vh9RxOEQrmpJRyyg=s600-c-k-c0x00ffffff-no-rj-rp-mo"
+          alt="SabrGrid Logo"
+          onerror="this.onerror=null;this.src='https://placehold.co/96x96/1a2442/fbe3a0?text=SG';"
+          class="h-12 w-12 rounded-2xl border border-[#f3c558]/35 object-cover shadow-lg"
+        >
+        <div>
+          <div class="text-2xl font-extrabold leading-none gold-text">SabrGrid</div>
+          <p class="mt-1 text-xs font-semibold text-[#f4ede0]/65">Salah · Dhikr · Habits · Family · 100 Features</p>
+        </div>
+      </div>
+
+      <h1 class="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+        Sign up or log in to <span class="gold-text">SabrGrid</span>
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-sm text-[#f4ede0]/70 leading-relaxed">
+        Your username and password are saved individually on this device for your next login. Unlock all Pro features for <span class="font-extrabold text-[#fbe3a0]">£2.50</span>.
+      </p>
+
+      <div class="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-[#070b18] p-1 border border-white/10">
+        <button id="entryModeSignupBtn" type="button" class="rounded-xl py-2 text-xs font-extrabold transition cursor-pointer bg-[#f3c558] text-[#1c1202]">
+          Sign Up
+        </button>
+        <button id="entryModeLoginBtn" type="button" class="rounded-xl py-2 text-xs font-extrabold transition cursor-pointer text-[#f4ede0]/75 hover:text-white">
+          Log In
+        </button>
+      </div>
+
+      <form id="entryAuthForm" class="mt-4 space-y-3">
+        <div>
+          <label for="entryUsernameInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">Username</label>
+          <input
+            id="entryUsernameInput"
+            type="text"
+            minlength="5"
+            autocomplete="username"
+            placeholder="e.g. your_username (min 5 chars)"
+            class="w-full rounded-2xl border border-white/15 bg-[#070b18]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+          >
+        </div>
+        <div>
+          <label for="entryPasswordInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">Password</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="entryPasswordInput"
+              type="password"
+              minlength="5"
+              autocomplete="current-password"
+              placeholder="Enter your password (min 5 chars)"
+              class="flex-1 min-w-0 rounded-2xl border border-white/15 bg-[#070b18]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+            >
+            <button
+              id="toggleEntryPasswordBtn"
+              type="button"
+              aria-label="Show or hide password"
+              aria-pressed="false"
+              class="shrink-0 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-extrabold text-[#fbe3a0] hover:border-[#f3c558]/45 hover:bg-white/10 transition cursor-pointer"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+        <p id="entryAuthHint" class="text-[11px] text-[#f4ede0]/60">
+          Username and password must be at least 5 characters each. New here? Sign up; returning? Log in.
+        </p>
+        <button
+          id="entrySubmitBtn"
+          type="submit"
+          class="w-full rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-3 text-sm font-extrabold text-[#1f1302] shadow-lg hover:brightness-105 transition cursor-pointer"
+        >
+          Create Account &amp; Enter
+        </button>
+      </form>
+
+      <div id="savedAccountsListWrap" class="mt-5 border-t border-white/10 pt-4 hidden">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f4ede0]/50 mb-2">
+          Saved Accounts on This Device
+        </div>
+        <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="hidden mx-auto max-w-6xl">
+    <!-- Top Header -->
+    <header class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-5 shadow-xl backdrop-blur">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img
+            src="https://yt3.ggpht.com/Jqo7-vTbRoA_PXlL7HrroAr8f_l3XEEEqZ7tPCVj6PmNvAwO_w_49HuIh6vh9RxOEQrmpJRyyg=s600-c-k-c0x00ffffff-no-rj-rp-mo"
+            alt="SabrGrid Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/88x88/1a2442/fbe3a0?text=SG';"
+            class="h-11 w-11 rounded-2xl border border-[#f3c558]/35 object-cover shadow"
+          >
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl sm:text-2xl font-extrabold leading-none gold-text">SabrGrid</span>
+              <span id="headerProBadge" class="hidden pro-pill rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">PRO UNLOCKED</span>
+            </div>
+            <p class="mt-1 text-xs text-[#f4ede0]/65">
+              Signed in as <strong id="headerUsername" class="text-white"></strong>
+              <span class="mx-1 text-white/30">·</span>
+              <span>ID: <strong id="headerUserId" class="text-[#fbe3a0]"></strong></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="rounded-2xl border border-[#f3c558]/30 bg-[#f3c558]/10 px-3 py-1.5 text-xs font-extrabold text-[#fbe3a0]">
+            🔥 Streak: <span id="headerStreakValue">0 days</span>
+          </div>
+          <button
+            id="openProModalBtn"
+            type="button"
+            class="rounded-2xl border border-[#f3c558]/50 bg-[#f3c558]/15 px-3 py-1.5 text-xs font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer"
+          >
+            Pro · £2.50
+          </button>
+          <button
+            id="openAccountModalBtn"
+            type="button"
+            class="rounded-2xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer"
+          >
+            Account
+          </button>
+          <button
+            id="headerLogoutBtn"
+            type="button"
+            class="rounded-2xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/80 hover:bg-white/10 transition cursor-pointer"
+          >
+            Log Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Primary sections" class="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <button type="button" data-tab="habits" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">✨ Habits &amp; Grid</button>
+        <button type="button" data-tab="prayer" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">🕌 Prayer &amp; Qibla</button>
+        <button type="button" data-tab="dhikr" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">📿 Dhikr &amp; Tasbīḥ</button>
+        <button type="button" data-tab="family" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">👨‍👩‍👧 Family &amp; Duʿā</button>
+        <button type="button" data-tab="quran" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">📖 Quran</button>
+        <button type="button" data-tab="widget" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">📱 Widgets</button>
+        <button type="button" data-tab="tools" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">⚡ 100 Features</button>
+        <button type="button" data-tab="donate" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">🕌 Mosque &amp; Palestine Fund</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: HABITS & GOLDEN DAY GRID -->
+    <section id="tab-habits" class="tab-panel mt-4 space-y-4">
+      <div id="habitMainCard" class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl transition">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">7-Day Golden Grid</h2>
+            <p class="text-xs text-[#f4ede0]/65">Complete every active habit on a day to make it Golden. Surah Al-Kahf appears automatically on Fridays.</p>
+          </div>
+          <span id="goldenBadge" class="hidden rounded-full bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3 py-1 text-xs font-extrabold text-[#231402]">
+            ★ Golden Day
+          </span>
+        </div>
+
+        <div id="daySelectorRow" class="mt-4 grid grid-cols-2 sm:grid-cols-7 gap-2"></div>
+
+        <div class="mt-5">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span id="habitProgressLabel" class="text-[#f4ede0]/80">0 of 5 habits completed</span>
+            <span id="habitPercentLabel" class="text-[#fbe3a0]">0%</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div id="habitProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#f3c558] transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="habitList" class="mt-4 space-y-2.5"></div>
+
+        <form id="addHabitForm" class="mt-4 flex flex-col sm:flex-row gap-2">
+          <input id="habitEmojiInput" type="text" maxlength="4" value="✨" aria-label="Habit emoji" class="w-full sm:w-16 rounded-2xl border border-white/15 bg-[#070b18]/85 px-3 py-2.5 text-center text-sm text-white focus:border-[#f3c558] focus:outline-none">
+          <input id="habitTitleInput" type="text" placeholder="Add a custom habit..." class="flex-1 rounded-2xl border border-white/15 bg-[#070b18]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+          <button type="submit" class="rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+            Add Habit
+          </button>
+        </form>
+      </div>
+
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-white">Weekly Habit Matrix</h3>
+          <button id="resetDemoBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/75 hover:bg-white/10 transition cursor-pointer">
+            Reset Defaults
+          </button>
+        </div>
+        <div id="weeklyMatrix" class="space-y-2.5 overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRAYER & QIBLA -->
+    <section id="tab-prayer" class="tab-panel hidden mt-4 space-y-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Prayer Times &amp; Qibla</h2>
+            <p class="text-xs text-[#f4ede0]/65">Choose a city worldwide and log prayers once their start time has arrived.</p>
+          </div>
+          <select id="citySelect" class="rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#f3c558] focus:outline-none"></select>
+        </div>
+
+        <div id="prayerTimesGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+        <div class="mt-5 rounded-2xl border border-white/10 bg-[#070b18]/75 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-[#f3c558]">Qibla Direction</div>
+            <div id="qiblaReadout" class="mt-1 text-lg font-extrabold text-white"></div>
+            <p class="mt-1 text-xs text-[#f4ede0]/65">Adjust bearing below if calibrating manually.</p>
+            <div class="mt-2.5 flex items-center gap-2">
+              <label for="qiblaBearingInput" class="text-xs font-bold text-[#f4ede0]/75">Bearing (°):</label>
+              <input id="qiblaBearingInput" type="number" min="0" max="359" class="w-24 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-white">
+            </div>
+          </div>
+          <div class="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full border-2 border-[#f3c558]/40 bg-white/[0.03]">
+            <span class="absolute top-1.5 text-[10px] font-extrabold text-[#f4ede0]/50">N</span>
+            <div id="qiblaNeedle" class="flex h-20 w-2 items-center justify-center transition-transform duration-300" style="transform:rotate(0deg)">
+              <div class="h-full w-1 rounded-full bg-gradient-to-t from-white/25 via-[#f3c558] to-[#fbe3a0]"></div>
+            </div>
+            <span class="absolute rounded-full bg-[#0b1430] px-1.5 py-0.5 text-[10px] font-extrabold text-[#fbe3a0] border border-[#f3c558]/30">🕋</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DHIKR & TASBIH -->
+    <section id="tab-dhikr" class="tab-panel hidden mt-4 space-y-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Growing Tasbīḥ &amp; Shared Dhikr</h2>
+            <p class="text-xs text-[#f4ede0]/65">Tasbīḥ counts start at 0 with growing weekly targets.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-[#f4ede0]/70">Week:</span>
+            <button id="dhikrWeekPrev" type="button" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-extrabold text-white hover:bg-white/10 cursor-pointer">−</button>
+            <span id="dhikrWeekLabel" class="text-xs font-extrabold text-[#fbe3a0]">Week 1</span>
+            <button id="dhikrWeekNext" type="button" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-extrabold text-white hover:bg-white/10 cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <div id="tasbihCardsGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+        <div class="mt-5 rounded-2xl border border-[#f3c558]/25 bg-[#070b18]/75 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-[#f3c558]">Shared Community Dhikr Counter</div>
+              <div id="sharedDhikrTotal" class="mt-1 text-2xl font-extrabold text-white">0</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="addSharedDhikr10Btn" type="button" class="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-white/15 transition cursor-pointer">+10</button>
+              <button id="addSharedDhikr100Btn" type="button" class="rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-4 py-2 text-xs font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">+100 Shared</button>
+            </div>
+          </div>
+
+          <form id="customSharedDhikrForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              id="sharedDhikrAreaInput"
+              type="text"
+              placeholder="Type your area (e.g. Oldham)..."
+              aria-label="Your area"
+              class="flex-1 min-w-0 rounded-2xl border border-white/15 bg-[#0b1430] px-3.5 py-2 text-xs font-bold text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+            >
+            <input
+              id="customSharedDhikrInput"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Shared amount..."
+              aria-label="Custom shared dhikr amount"
+              class="w-full sm:w-40 rounded-2xl border border-white/15 bg-[#0b1430] px-3 py-2 text-xs font-bold text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+            >
+            <button
+              type="submit"
+              class="rounded-2xl border border-[#f3c558]/45 bg-[#f3c558]/15 px-4 py-2 text-xs font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer"
+            >
+              Share to Wall
+            </button>
+          </form>
+
+          <div class="border-t border-white/10 pt-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-[#fbe3a0] mb-2">Shared Community Dhikr Wall</div>
+            <div id="sharedDhikrWallList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FAMILY CIRCLE & DUA WALL -->
+    <section id="tab-family" class="tab-panel hidden mt-4 space-y-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Family Circle</h2>
+            <p id="familyQuotaNote" class="text-xs text-[#f4ede0]/65"></p>
+          </div>
+        </div>
+
+        <form id="addFamilyByUsernameForm" class="mt-4 flex flex-col sm:flex-row gap-2">
+          <input
+            id="familyUsernameInput"
+            type="text"
+            placeholder="Enter a registered user's username..."
+            class="flex-1 rounded-2xl border border-white/15 bg-[#070b18]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+          >
+          <button
+            type="submit"
+            class="rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer"
+          >
+            Find &amp; Add User
+          </button>
+        </form>
+
+        <div id="familyMembersList" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <h3 class="text-base sm:text-lg font-extrabold text-white">Family Duʿā Wall</h3>
+        <form id="duaForm" class="mt-3 flex flex-col sm:flex-row gap-2">
+          <input
+            id="duaInput"
+            type="text"
+            placeholder="Write a duʿā request or reminder for your family..."
+            class="flex-1 rounded-2xl border border-white/15 bg-[#070b18]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none"
+          >
+          <button type="submit" class="rounded-2xl border border-[#f3c558]/40 bg-[#f3c558]/15 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer">
+            Post Duʿā
+          </button>
+        </form>
+        <div id="duaWallList" class="mt-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QURAN & TRANSLATION -->
+    <section id="tab-quran" class="tab-panel hidden mt-4 space-y-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">The Noble Qurʾān</h2>
+            <p class="text-xs text-[#f4ede0]/65">Read Arabic āyāt alongside English translation (Sahih International).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="quranSurahSelect"
+              aria-label="Select Surah"
+              class="rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#f3c558] focus:outline-none"
+            ></select>
+            <button
+              id="quranToggleTranslationBtn"
+              type="button"
+              class="rounded-2xl border border-[#f3c558]/40 bg-[#f3c558]/15 px-3.5 py-2 text-xs font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer"
+            >
+              Hide Translation
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#070b18]/75 px-4 py-3">
+          <div>
+            <div id="quranSurahHeaderTitle" class="text-base sm:text-lg font-extrabold text-[#fbe3a0]">1. Al-Fātiḥah · الفاتحة</div>
+            <div id="quranSurahHeaderMeta" class="text-[11px] text-[#f4ede0]/65">Select a surah above to read.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="quranPrevSurahBtn"
+              type="button"
+              class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              ← Prev
+            </button>
+            <button
+              id="quranNextSurahBtn"
+              type="button"
+              class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <div id="quranVersesContainer" class="mt-4 space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 10 MULTI-SIZE WIDGETS -->
+    <section id="tab-widget" class="tab-panel hidden mt-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Widgets</h2>
+            <p class="text-xs text-[#f4ede0]/65">Horizontal left-to-right row of 10 widgets that wrap onto new lines in Small, Medium, and Large sizes.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-widget-size="small" class="widget-size-btn rounded-xl px-3 py-1.5 text-xs cursor-pointer">Small</button>
+            <button type="button" data-widget-size="medium" class="widget-size-btn rounded-xl px-3 py-1.5 text-xs cursor-pointer">Medium</button>
+            <button type="button" data-widget-size="large" class="widget-size-btn rounded-xl px-3 py-1.5 text-xs cursor-pointer">Large</button>
+          </div>
+        </div>
+
+        <div id="widgetsGalleryGrid" class="mt-5 flex flex-row flex-wrap gap-4 pb-3 items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 100 FEATURES -->
+    <section id="tab-tools" class="tab-panel hidden mt-4">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">100 SabrGrid Features</h2>
+            <p id="featuresCounterSummary" class="text-xs text-[#f4ede0]/65"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="featureSearchInput" type="search" placeholder="Search 100 features..." class="rounded-2xl border border-white/15 bg-[#070b18] px-3 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+            <select id="featureFilterSelect" class="rounded-2xl border border-white/15 bg-[#070b18] px-3 py-2 text-xs font-bold text-white focus:border-[#f3c558] focus:outline-none">
+              <option value="all">All 100 Features</option>
+              <option value="free">Free (50)</option>
+              <option value="pro">Pro · £2.50 (50)</option>
+              <option value="done">Active</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="featuresCatalogGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: MOSQUE & PALESTINE DONATION SECTION -->
+    <section id="tab-donate" class="tab-panel hidden mt-4">
+      <div class="rounded-3xl border border-[#f3c558]/30 bg-white/[0.05] p-4 sm:p-6 shadow-xl">
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#f3c558]/35 bg-[#f3c558]/10 px-3 py-1 text-[11px] font-extrabold text-[#fbe3a0]">
+          <span>🕌</span>
+          <span>100% Goes to Worldwide Mosques · 10% Straight to Palestine</span>
+        </div>
+        <h2 class="mt-3 text-xl sm:text-2xl font-extrabold text-white">Support Worldwide Mosques &amp; Palestine</h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-[#f4ede0]/75 leading-relaxed">
+          All donation money goes to creating worldwide mosques, and <strong class="text-[#fbe3a0]">10% goes straight to Palestine</strong>. Every time you record a pledge, <strong class="text-[#fbe3a0]">we donate our own money</strong>.
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" data-donation-amount="10" class="donation-amt-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-extrabold text-white hover:border-[#f3c558]/50 cursor-pointer">£10</button>
+          <button type="button" data-donation-amount="25" class="donation-amt-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-extrabold text-white hover:border-[#f3c558]/50 cursor-pointer">£25</button>
+          <button type="button" data-donation-amount="50" class="donation-amt-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-extrabold text-white hover:border-[#f3c558]/50 cursor-pointer">£50</button>
+          <button type="button" data-donation-amount="100" class="donation-amt-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-extrabold text-white hover:border-[#f3c558]/50 cursor-pointer">£100</button>
+          <input id="customDonationInput" type="number" min="1" step="1" placeholder="Custom £" class="w-28 rounded-2xl border border-white/15 bg-[#070b18] px-3 py-2 text-xs font-bold text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+          <button id="pledgeDonationBtn" type="button" class="rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-5 py-2 text-xs sm:text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+            Record Pledge
+          </button>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-white/10 bg-[#070b18]/65 p-3.5 text-xs text-[#f4ede0]/70">
+          <div class="font-bold text-[#fbe3a0]">Pledge Verification by Username &amp; User ID</div>
+          <p class="mt-1">
+            No bank details are needed. Every time you record a pledge, we donate our own money — confirm with your account username and User ID.
+          </p>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <label for="demoPledgeNoteInput" class="text-[11px] font-bold text-[#f4ede0]/75">Pledge label (optional):</label>
+            <input id="demoPledgeNoteInput" type="text" placeholder="e.g. Monthly Mosque & Palestine Pledge" class="flex-1 min-w-[180px] rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+          </div>
+        </div>
+
+        <div id="donationBreakdownCard" class="mt-5 rounded-2xl border border-white/10 bg-[#070b18]/80 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+          <div>
+            <div class="text-[11px] font-bold text-[#f4ede0]/60">Total Pledged</div>
+            <div id="donationTotalDisplay" class="mt-0.5 text-lg font-extrabold text-white">£0.00</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-[#f4ede0]/60">Worldwide Mosques (90%)</div>
+            <div id="donationMosquesDisplay" class="mt-0.5 text-lg font-extrabold text-[#fbe3a0]">£0.00</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-[#f4ede0]/60">Straight to Palestine (10%)</div>
+            <div id="donationPalestineDisplay" class="mt-0.5 text-lg font-extrabold text-emerald-300">£0.00</div>
+          </div>
+        </div>
+
+        <div id="donationHistoryList" class="mt-4 space-y-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pledge Confirmation Modal -->
+  <div id="bankDemoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-[#f3c558]/40 bg-[#0b1430] p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="rounded-full border border-[#f3c558]/35 bg-[#f3c558]/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#fbe3a0]">Confirm Pledge</span>
+        <button id="closeBankDemoModalBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/10 cursor-pointer">Close</button>
+      </div>
+      <h3 class="mt-3 text-lg font-extrabold text-white">Confirm Pledge (<span id="bankDemoAmountLabel" class="text-[#fbe3a0]">£25.00</span>)</h3>
+      <p class="mt-1 text-xs text-[#f4ede0]/75 leading-relaxed">
+        Every time you record a pledge, we donate our own money. Enter your account <strong class="text-white">username</strong> and <strong class="text-[#fbe3a0]">User ID</strong> to record this pledge.
+      </p>
+
+      <form id="bankDemoForm" class="mt-4 space-y-3">
+        <div>
+          <label for="pledgeUsernameInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">Username</label>
+          <input id="pledgeUsernameInput" type="text" placeholder="e.g. your_username" class="w-full rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+        </div>
+        <div>
+          <label for="pledgeUserIdInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">User ID</label>
+          <input id="pledgeUserIdInput" type="text" placeholder="e.g. SG-104829" class="w-full rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#f3c558] focus:outline-none">
+        </div>
+        <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-2.5 text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+          Confirm Pledge
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-white/15 bg-[#0b1430] p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Account &amp; Credentials</h3>
+        <button id="closeAccountModalBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/10 cursor-pointer">Close</button>
+      </div>
+
+      <div id="signedInBox" class="hidden mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3.5">
+        <div class="text-xs font-bold text-emerald-200">
+          Signed in as <span id="signedInUsernameDisplay" class="font-extrabold text-white"></span>
+          <span class="mx-1 text-emerald-200/50">·</span>
+          <span>User ID: <span id="signedInUserIdDisplay" class="font-extrabold text-[#fbe3a0]"></span></span>
+          <span id="signedInProNote" class="ml-1 font-semibold text-emerald-300/90"></span>
+        </div>
+        <button
+          id="logoutBtn"
+          type="button"
+          class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-white/15 transition cursor-pointer"
+        >
+          Log Out
+        </button>
+      </div>
+
+      <form id="authForm" class="mt-4 space-y-3">
+        <div>
+          <label for="modalUsernameInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">Username</label>
+          <input id="modalUsernameInput" type="text" minlength="5" placeholder="Username (min 5 chars)" class="w-full rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-sm text-white">
+        </div>
+        <div>
+          <label for="modalPasswordInput" class="block text-xs font-bold text-[#f4ede0]/80 mb-1">Password</label>
+          <div class="flex items-center gap-2">
+            <input id="modalPasswordInput" type="password" minlength="5" placeholder="Password (min 5 chars)" class="flex-1 min-w-0 rounded-2xl border border-white/15 bg-[#070b18] px-3.5 py-2 text-sm text-white">
+            <button
+              id="toggleModalPasswordBtn"
+              type="button"
+              aria-label="Show or hide password"
+              aria-pressed="false"
+              class="shrink-0 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-extrabold text-[#fbe3a0] hover:border-[#f3c558]/45 hover:bg-white/10 transition cursor-pointer"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="modalSignupBtn" type="button" class="flex-1 rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-2.5 text-xs font-extrabold text-[#1f1302] cursor-pointer">Sign Up</button>
+          <button id="modalLoginBtn" type="button" class="flex-1 rounded-2xl border border-white/20 bg-white/10 py-2.5 text-xs font-extrabold text-white cursor-pointer">Log In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pro Upgrade Modal (£2.50) -->
+  <div id="proModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-[#f3c558]/40 bg-[#0b1430] p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="pro-pill rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase">SabrGrid Pro · £2.50</span>
+        <button id="closeProModalBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/10 cursor-pointer">Close</button>
+      </div>
+      <h3 class="mt-3 text-xl font-extrabold text-white">Unlock All Pro Features</h3>
+      <p class="mt-1.5 text-xs sm:text-sm text-[#f4ede0]/75 leading-relaxed">
+        Includes 50 Pro features in the 100-feature catalog and priority streaks for <strong class="text-[#fbe3a0]">£2.50</strong>.
+      </p>
+      <div id="proStatusText" class="mt-3 rounded-2xl border border-white/10 bg-[#070b18] p-3 text-xs font-bold text-[#fbe3a0]"></div>
+      <button id="confirmUnlockProBtn" type="button" class="mt-4 w-full rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-3 text-sm font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer">
+        Unlock Pro (£2.50)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'sabrgrid_state_v1';
+      const ACCOUNTS_KEY = 'sabrgrid_accounts_v1';
+      const OBLIGATORY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      const CITIES = {
+        makkah: { label: 'Makkah, Saudi Arabia', tzOffset: 3, qibla: 0, times: { Fajr: '05:24', Sunrise: '06:45', Dhuhr: '12:26', Asr: '15:36', Maghrib: '17:52', Isha: '19:22' } },
+        madinah: { label: 'Madinah, Saudi Arabia', tzOffset: 3, qibla: 355, times: { Fajr: '05:31', Sunrise: '06:54', Dhuhr: '12:27', Asr: '15:32', Maghrib: '17:45', Isha: '19:15' } },
+        london: { label: 'London, UK', tzOffset: 0, qibla: 119, times: { Fajr: '06:18', Sunrise: '08:05', Dhuhr: '12:08', Asr: '14:15', Maghrib: '16:02', Isha: '17:44' } },
+        manchester: { label: 'Manchester / Oldham, UK', tzOffset: 0, qibla: 118, times: { Fajr: '06:28', Sunrise: '08:21', Dhuhr: '12:14', Asr: '14:12', Maghrib: '15:56', Isha: '17:42' } },
+        birmingham: { label: 'Birmingham, UK', tzOffset: 0, qibla: 118, times: { Fajr: '06:24', Sunrise: '08:15', Dhuhr: '12:12', Asr: '14:14', Maghrib: '16:00', Isha: '17:44' } },
+        cairo: { label: 'Cairo, Egypt', tzOffset: 2, qibla: 136, times: { Fajr: '05:17', Sunrise: '06:50', Dhuhr: '11:57', Asr: '14:46', Maghrib: '17:04', Isha: '18:26' } },
+        istanbul: { label: 'Istanbul, Turkey', tzOffset: 3, qibla: 152, times: { Fajr: '06:46', Sunrise: '08:24', Dhuhr: '13:09', Asr: '15:36', Maghrib: '17:54', Isha: '19:18' } },
+        dubai: { label: 'Dubai, UAE', tzOffset: 4, qibla: 254, times: { Fajr: '05:35', Sunrise: '06:55', Dhuhr: '12:25', Asr: '15:25', Maghrib: '17:40', Isha: '18:58' } },
+        jakarta: { label: 'Jakarta, Indonesia', tzOffset: 7, qibla: 295, times: { Fajr: '04:28', Sunrise: '05:48', Dhuhr: '11:59', Asr: '15:23', Maghrib: '18:10', Isha: '19:24' } },
+        kualalumpur: { label: 'Kuala Lumpur, Malaysia', tzOffset: 8, qibla: 292, times: { Fajr: '05:56', Sunrise: '07:12', Dhuhr: '13:15', Asr: '16:36', Maghrib: '19:18', Isha: '20:28' } },
+        newyork: { label: 'New York, USA', tzOffset: -5, qibla: 58, times: { Fajr: '05:55', Sunrise: '07:20', Dhuhr: '11:58', Asr: '14:32', Maghrib: '16:38', Isha: '18:02' } },
+        toronto: { label: 'Toronto, Canada', tzOffset: -5, qibla: 54, times: { Fajr: '06:15', Sunrise: '07:52', Dhuhr: '12:23', Asr: '14:44', Maghrib: '16:54', Isha: '18:24' } }
+      };
+      const TASBIH_ITEMS = [
+        { id: 'subhanallah', arabic: 'سُبْحَانَ اللَّهِ', translit: 'SubḥānAllāh', baseGoal: 33 },
+        { id: 'alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', translit: 'Alḥamdulillāh', baseGoal: 33 },
+        { id: 'allahuakbar', arabic: 'اللَّهُ أَكْبَرُ', translit: 'Allāhu Akbar', baseGoal: 34 }
+      ];
+      const WIDGET_DEFINITIONS = [
+        { id: 'w-streak', title: 'Golden Streak', badge: 'Grid' },
+        { id: 'w-prayer', title: 'Prayer Times', badge: 'Salah' },
+        { id: 'w-qibla', title: 'Qibla Compass', badge: 'Qibla' },
+        { id: 'w-tasbih', title: 'Tasbīḥ Counter', badge: 'Dhikr' },
+        { id: 'w-shared', title: 'Shared Dhikr', badge: 'Ummah' },
+        { id: 'w-habits', title: 'Today Habits', badge: 'Sabr' },
+        { id: 'w-family', title: 'Family Circle', badge: 'Family' },
+        { id: 'w-dua', title: 'Duʿā Wall', badge: 'Duʿā' },
+        { id: 'w-tools', title: '100 Features', badge: 'Tools' },
+        { id: 'w-donate', title: 'Mosque Fund', badge: 'Sadaqah' }
+      ];
+      // 100 named features: alternating Pro/Free pattern (50 Pro, 50 Free); all start disabled
+      const RAW_FEATURE_NAMES = [
+        'Jamāʿah Prayer Badge', 'Sūrah Al-Mulk Nightly Prompt', 'Golden Day Sparkles', 'Parent/Child Streak Sync',
+        'Compact Prayer Strip', 'Wudūʾ Before Prayer Log', 'Tafsīr Reflection Note', '30-Day Sabr Challenge',
+        'Duʿā Wall Pinning', 'Today vs Yesterday Pulse', 'Qibla Compass Calibration Guide', 'Qurʾān Revision Queue',
+        'Gratitude 3-Line Log', 'Sick & Healing Duʿā List', 'Habit Grid Mini-Preview', 'Sunnah Rawātib Tracker',
+        'Morning Coffee & Dhikr Pair', 'Small Step Micro-Habits', 'Family Charity & Sadaqah Log', 'High-Contrast Gold Theme',
+        'Dhuhr Midday Pause Reminder', 'Juzʾ Completion Progress', 'Weekly Reflection Journal', 'Neighbor Kindness Tracker',
+        'Quick Duʿā Drawer', 'Friday Sūrah Al-Kahf Auto', 'Forgiveness Duʿā Prompts', 'Consistent Sleep & Fajr Link',
+        'Elders Support Check-In', 'Accurate Local Time Sync', 'Sunrise / Ishrāq Window Note', 'Personal Best Streak Badge',
+        'Family Circle Streak View', 'Weekly Family Halaqah Prompt', 'Lockscreen Streak View', 'Iqāmah Offset Calculator',
+        '99 Names Reflection Card', 'Low-Friction Habit Mode', 'Exam & Work Duʿā Board', 'Focus Session Distraction Shield',
+        'Fajr Wake-Up Escalator', 'Post-Salah Tasbīḥ Prompt', 'Streak Freeze Protection', 'Traveler Duʿā Mode',
+        'Dark Night Mode OLED Saver', 'Asr Late-Afternoon Alert', 'Lā Ḥawla wa Lā Quwwata Log', 'Habit Difficulty Balancer',
+        'Family Milestone Reminders', 'Large Summary Card', 'Adhān Gentle Chime', 'Jumuʿah Kahf Reminder',
+        'Tasbīḥ Pace Tracker', 'Nightly Muḥāsabah', 'Next Prayer Countdown Pill', 'Maghrib Sunset Alert',
+        'Morning Adhkār Check', 'Evening Adhkār Check', 'Tahajjud Alarm Planner', 'Minimalist Dhikr Widget',
+        'Qurʾān Page Goal', 'Istighfār 100 Counter', 'Ṣalawāt on Prophet ﷺ', 'Family Salah Pulse',
+        'Shared Family Tasbīḥ', 'Eid & Ramadan Countdown', 'Weekly Consistency Score', 'Custom Arabic Labels',
+        'Missed Habit Recovery Plan', 'Daily Ayah Bookmark', 'Masjid Distance & Walk Time', 'Āmīn Counter & Notifications',
+        'Sūrah Memorization Tracker', 'Golden Week Trophy Badge', 'Impulse Pause Timer', 'Parents Honor Checklist',
+        'Evening Wind-Down Adhkār', 'Quiet Study Timer', 'Isha Nightly Closure Check', '100x SubḥānAllāh wa Biḥamdihi',
+        'Gentle Comeback Mode', 'Jumuʿah Early Arrival Tracker', 'Screen-Free Before Fajr', 'Answered Duʿā Archive',
+        'Qibla City Preset Sync', 'Traveler Shortened Prayer Note', 'Family Weekly Dhikr Goal', 'Instant Tasbīḥ Shortcut',
+        'Monthly Golden Day Count', 'Clean Typography Scale', 'Witr Before Sleep Reminder', 'Habit Tagging & Grouping',
+        'Eid Preparation Checklist', 'Mosque Etiquette Reminder', 'Qurʾān Listening Habit', 'Shared Gratitude Wall',
+        'Focus Mode Auto-Silence', 'Weekly Dhikr Growth Curve', 'Custom Habit Reordering', 'Complete SabrGrid Suite'
+      ];
+      const CATEGORIES = ['Salah & Qibla', 'Dhikr & Qurʾān', 'Habits & Streaks', 'Family & Duʿā', 'Widget & Focus'];
+      const HUNDRED_FEATURES = RAW_FEATURE_NAMES.map((title, idx) => {
+        const number = idx + 1;
+        const rowIndex = Math.floor(idx / 2);
+        const colIndex = idx % 2;
+        const isPro = (rowIndex % 2 === 0) ? (colIndex === 0) : (colIndex === 1);
+        return {
+          id: `feat-${number}`,
+          number,
+          category: CATEGORIES[idx % CATEGORIES.length],
+          title,
+          pro: isPro
+        };
+      });
+
+      function formatDayKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getLast7DayKeys() {
+        const keys = [];
+        const now = new Date();
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(now);
+          d.setDate(now.getDate() + i);
+          keys.push(formatDayKey(d));
+        }
+        return keys;
+      }
+
+      function formatShortDate(dayKey) {
+        const parts = dayKey.split('-').map(Number);
+        const date = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function isFridayKey(dayKey) {
+        const parts = dayKey.split('-').map(Number);
+        const date = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        return date.getDay() === 5;
+      }
+
+      function getHabitsForDay(dayKey, currentState = state) {
+        const isFri = isFridayKey(dayKey);
+        return (currentState.habits || []).filter(h => !h.fridayOnly || isFri);
+      }
+
+      function isGoldenDay(dayKey, currentState = state) {
+        const dayHabits = getHabitsForDay(dayKey, currentState);
+        if (!dayHabits.length) return false;
+        const checked = Array.isArray(currentState.checksByDay[dayKey]) ? currentState.checksByDay[dayKey] : [];
+        const uniqueValid = new Set(checked.filter(id => dayHabits.some(h => h.id === id)));
+        return uniqueValid.size >= dayHabits.length;
+      }
+
+      function computeStreak(currentState = state) {
+        const keys = getLast7DayKeys();
+        let count = 0;
+        for (let i = 0; i < keys.length; i++) {
+          if (isGoldenDay(keys[i], currentState)) {
+            count++;
+          } else {
+            break;
+          }
+        }
+        return count;
+      }
+
+      function createDefaultState() {
+        const habits = [
+          { id: 'h-fajr', emoji: '🌅', title: 'Fajr on Time' },
+          { id: 'h-zuhr', emoji: '☀️', title: 'Zuhr on Time' },
+          { id: 'h-asr', emoji: '🌤️', title: 'Asr on Time' },
+          { id: 'h-maghrib', emoji: '🌇', title: 'Maghrib on Time' },
+          { id: 'h-isha', emoji: '🌙', title: 'Isha on Time' },
+          { id: 'h-kahf', emoji: '📖', title: 'Surah Al-Kahf', fridayOnly: true }
+        ];
+        const dayKeys = getLast7DayKeys();
+        const checksByDay = {};
+        dayKeys.forEach(key => {
+          checksByDay[key] = [];
+        });
+
+        return {
+          username: '',
+          userId: '',
+          proUnlocked: false,
+          activeTab: 'habits',
+          selectedDayKey: dayKeys[0],
+          habits,
+          checksByDay,
+          city: 'manchester',
+          qiblaBearing: 118,
+          prayerLogsByDay: {},
+          tasbihWeek: 1,
+          tasbihCounts: { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 },
+          sharedDhikrBase: 0,
+          sharedDhikrUserAdded: 0,
+          sharedDhikrEntries: [],
+          familyMembers: [],
+          duas: [],
+          quranSurah: 1,
+          quranShowTranslation: true,
+          widgetSize: 'small',
+          featureSearch: '',
+          featureFilter: 'all',
+          enabledFeatures: [],
+          donations: []
+        };
+      }
+
+      function loadAccounts() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveAccounts(accounts) {
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const fresh = createDefaultState();
+          const mergedChecks = {};
+          Object.keys(fresh.checksByDay).forEach(k => {
+            mergedChecks[k] = Array.isArray(parsed.checksByDay && parsed.checksByDay[k]) ? parsed.checksByDay[k] : [];
+          });
+          const userEnabledFeatures = Array.isArray(parsed.enabledFeatures)
+            ? parsed.enabledFeatures.filter(id => HUNDRED_FEATURES.some(f => f.id === id))
+            : [];
+          return Object.assign(fresh, parsed, {
+            checksByDay: mergedChecks,
+            prayerLogsByDay: parsed && typeof parsed.prayerLogsByDay === 'object' && parsed.prayerLogsByDay ? parsed.prayerLogsByDay : {},
+            sharedDhikrEntries: Array.isArray(parsed && parsed.sharedDhikrEntries) ? parsed.sharedDhikrEntries : [],
+            enabledFeatures: userEnabledFeatures
+          });
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let entryMode = 'signup';
+      let selectedDonationAmount = 25;
+      let pendingPledge = null;
+
+      function generateUserId(seedText = '') {
+        if (String(seedText || '').trim().toLowerCase() === 'sabrgrid') {
+          return 'Owner';
+        }
+        let hash = 0;
+        const str = `${seedText}|${Date.now()}|${Math.random()}`;
+        for (let i = 0; i < str.length; i++) {
+          hash = (hash * 31 + str.charCodeAt(i)) % 900000;
+        }
+        return `SG-${String(100000 + Math.abs(hash)).slice(0, 6)}`;
+      }
+
+      function hasProAccess(currentState = state) {
+        const user = (currentState.username || '').trim().toLowerCase();
+        return Boolean(currentState.proUnlocked || user === 'sabrgrid');
+      }
+
+      function showStatus(msg) {
+        const toast = document.getElementById('statusToast');
+        const text = document.getElementById('statusToastText');
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showStatus._timer);
+        showStatus._timer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      }
+
+      function showPopup(title, message) {
+        const modal = document.getElementById('popupMessageModal');
+        const titleEl = document.getElementById('popupMessageTitle');
+        const bodyEl = document.getElementById('popupMessageBody');
+        if (!modal || !titleEl || !bodyEl) {
+          showStatus(`${title}: ${message}`);
+          return;
+        }
+        titleEl.textContent = title || 'Notice';
+        bodyEl.textContent = message || '';
+        modal.classList.remove('hidden');
+      }
+
+      function parseTimeToMinutes(hhmm) {
+        const parts = String(hhmm || '00:00').split(':').map(Number);
+        return (parts[0] || 0) * 60 + (parts[1] || 0);
+      }
+
+      function getCityCurrentMinutes(cityObj) {
+        const offsetHours = typeof (cityObj && cityObj.tzOffset) === 'number' ? cityObj.tzOffset : 0;
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const cityDate = new Date(utcMs + offsetHours * 3600000);
+        return cityDate.getHours() * 60 + cityDate.getMinutes();
+      }
+
+      function getCityCurrentTimeFormatted(cityObj) {
+        const offsetHours = typeof (cityObj && cityObj.tzOffset) === 'number' ? cityObj.tzOffset : 0;
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const cityDate = new Date(utcMs + offsetHours * 3600000);
+        return `${String(cityDate.getHours()).padStart(2, '0')}:${String(cityDate.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function populateCitySelectOptions() {
+        const citySel = document.getElementById('citySelect');
+        if (!citySel) return;
+        citySel.innerHTML = '';
+        Object.entries(CITIES).forEach(([key, cfg]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = cfg.label;
+          citySel.appendChild(opt);
+        });
+      }
+
+      function syncPrayerLogsToHabits(dayKey, prayerName) {
+        const map = {
+          Fajr: 'h-fajr',
+          Dhuhr: 'h-zuhr',
+          Asr: 'h-asr',
+          Maghrib: 'h-maghrib',
+          Isha: 'h-isha'
+        };
+        const habitId = map[prayerName];
+        if (!habitId) return;
+        const arr = Array.isArray(state.checksByDay[dayKey]) ? state.checksByDay[dayKey].slice() : [];
+        if (!arr.includes(habitId)) {
+          arr.push(habitId);
+          state.checksByDay[dayKey] = arr;
+        }
+      }
+
+      function renderAccountAndProUI() {
+        const isPro = hasProAccess(state);
+        if ((state.username || '').trim()) {
+          const expectedId = generateUserId(state.username);
+          if (!(state.userId || '').trim() || (state.username || '').trim().toLowerCase() === 'sabrgrid') {
+            state.userId = expectedId;
+            saveState();
+          }
+        }
+        const headerUser = document.getElementById('headerUsername');
+        const headerUserId = document.getElementById('headerUserId');
+        const headerProBadge = document.getElementById('headerProBadge');
+        const openProBtn = document.getElementById('openProModalBtn');
+        if (headerUser) headerUser.textContent = state.username || 'Guest';
+        if (headerUserId) headerUserId.textContent = state.userId || 'SG-000000';
+        if (headerProBadge) headerProBadge.classList.toggle('hidden', !isPro);
+        if (openProBtn) {
+          openProBtn.textContent = isPro ? 'Pro Active ✓' : 'Pro · £2.50';
+        }
+
+        const signedInBox = document.getElementById('signedInBox');
+        const signedInName = document.getElementById('signedInUsernameDisplay');
+        const signedInId = document.getElementById('signedInUserIdDisplay');
+        const signedInProNote = document.getElementById('signedInProNote');
+        if (signedInBox && signedInName && signedInId && signedInProNote) {
+          if (state.username) {
+            signedInBox.classList.remove('hidden');
+            signedInName.textContent = state.username;
+            signedInId.textContent = state.userId || 'SG-000000';
+            signedInProNote.textContent = isPro ? '(Pro active)' : '(Standard)';
+          } else {
+            signedInBox.classList.add('hidden');
+          }
+        }
+
+        const proStatusText = document.getElementById('proStatusText');
+        const confirmUnlockBtn = document.getElementById('confirmUnlockProBtn');
+        if (proStatusText && confirmUnlockBtn) {
+          if (isPro) {
+            proStatusText.textContent = '✓ Pro is active on your account.';
+            confirmUnlockBtn.textContent = 'Pro Unlocked ✓';
+          } else {
+            proStatusText.textContent = 'Standard plan active. Upgrade for £2.50 to unlock all 50 Pro features.';
+            confirmUnlockBtn.textContent = 'Unlock Pro (£2.50)';
+          }
+        }
+      }
+
+      function renderHabitsSection() {
+        const keys = getLast7DayKeys();
+        if (!keys.includes(state.selectedDayKey)) {
+          state.selectedDayKey = keys[0];
+        }
+        const selectedKey = state.selectedDayKey;
+        const todayKey = keys[0];
+        const golden = isGoldenDay(selectedKey, state);
+
+        const mainCard = document.getElementById('habitMainCard');
+        const goldenBadge = document.getElementById('goldenBadge');
+        if (mainCard) mainCard.classList.toggle('golden-day-card', golden);
+        if (goldenBadge) goldenBadge.classList.toggle('hidden', !golden);
+
+        const dayRow = document.getElementById('daySelectorRow');
+        if (dayRow) {
+          dayRow.innerHTML = '';
+          keys.forEach(k => {
+            const isSelected = k === selectedKey;
+            const isGold = isGoldenDay(k, state);
+            const activeH = getHabitsForDay(k, state);
+            const doneCount = activeH.filter(h => (state.checksByDay[k] || []).includes(h.id)).length;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = [
+              'rounded-2xl border px-2.5 py-2 text-left transition cursor-pointer',
+              isSelected ? 'border-[#f3c558] bg-[#f3c558]/20 text-white' : 'border-white/10 bg-[#070b18]/75 text-[#f4ede0]/75 hover:border-white/25'
+            ].join(' ');
+            const label = k === todayKey ? 'Today' : formatShortDate(k);
+            btn.innerHTML = `
+              <div class="text-[11px] font-extrabold truncate">${label} ${isGold ? '★' : ''}</div>
+              <div class="mt-0.5 text-[10px] font-bold ${isGold ? 'text-[#fbe3a0]' : 'text-[#f4ede0]/50'}">${doneCount}/${activeH.length}</div>
+            `;
+            btn.addEventListener('click', () => {
+              state.selectedDayKey = k;
+              saveState();
+              renderHabitsSection();
+            });
+            dayRow.appendChild(btn);
+          });
+        }
+
+        const activeHabits = getHabitsForDay(selectedKey, state);
+        const checked = Array.isArray(state.checksByDay[selectedKey]) ? state.checksByDay[selectedKey] : [];
+        const completedCount = activeHabits.filter(h => checked.includes(h.id)).length;
+        const totalCount = activeHabits.length;
+        const pct = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
+
+        const progLabel = document.getElementById('habitProgressLabel');
+        const pctLabel = document.getElementById('habitPercentLabel');
+        const progBar = document.getElementById('habitProgressBar');
+        if (progLabel) progLabel.textContent = `${completedCount} of ${totalCount} habits completed`;
+        if (pctLabel) pctLabel.textContent = `${pct}%`;
+        if (progBar) progBar.style.width = `${pct}%`;
+
+        const habitList = document.getElementById('habitList');
+        if (habitList) {
+          habitList.innerHTML = '';
+          activeHabits.forEach(habit => {
+            const done = checked.includes(habit.id);
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#070b18]/75 px-3.5 py-2.5';
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2.5 min-w-0';
+            left.innerHTML = `
+              <span class="text-lg">${habit.emoji || '✨'}</span>
+              <span class="truncate text-sm font-bold text-white">${habit.title}</span>
+              ${habit.fridayOnly ? '<span class="rounded-full bg-[#f3c558]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#fbe3a0]">Friday</span>' : ''}
+            `;
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = done
+              ? 'rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-[#07140b] cursor-pointer'
+              : 'rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/80 hover:border-[#f3c558]/40 cursor-pointer';
+            toggleBtn.textContent = done ? 'Done ✓' : 'Mark Done';
+            toggleBtn.addEventListener('click', () => {
+              const arr = Array.isArray(state.checksByDay[selectedKey]) ? state.checksByDay[selectedKey].slice() : [];
+              const idx = arr.indexOf(habit.id);
+              if (idx >= 0) arr.splice(idx, 1);
+              else arr.push(habit.id);
+              state.checksByDay[selectedKey] = arr;
+              saveState();
+              renderAll();
+            });
+
+            row.appendChild(left);
+            row.appendChild(toggleBtn);
+            habitList.appendChild(row);
+          });
+        }
+
+        const matrix = document.getElementById('weeklyMatrix');
+        if (matrix) {
+          matrix.innerHTML = '';
+          (state.habits || []).forEach(habit => {
+            const line = document.createElement('div');
+            line.className = 'flex items-center justify-between gap-3 rounded-xl bg-[#070b18]/65 px-3 py-2 min-w-[340px]';
+
+            const title = document.createElement('div');
+            title.className = 'text-xs font-bold text-[#f4ede0]/85 truncate';
+            title.textContent = `${habit.emoji || '✨'} ${habit.title}`;
+
+            const cells = document.createElement('div');
+            cells.className = 'flex items-center gap-1.5 shrink-0';
+            keys.forEach(k => {
+              const applicable = !habit.fridayOnly || isFridayKey(k);
+              const done = applicable && (state.checksByDay[k] || []).includes(habit.id);
+              const gold = applicable && isGoldenDay(k, state);
+              const box = document.createElement('span');
+              box.className = [
+                'h-4 w-4 rounded-md border inline-block',
+                !applicable ? 'bg-white/[0.02] border-white/5 opacity-30' :
+                done && gold ? 'bg-[#f3c558] border-[#fbe3a0]' :
+                done ? 'bg-emerald-500/85 border-emerald-300/70' :
+                'bg-white/5 border-white/15'
+              ].join(' ');
+              cells.appendChild(box);
+            });
+
+            line.appendChild(title);
+            line.appendChild(cells);
+            matrix.appendChild(line);
+          });
+        }
+      }
+
+      function renderPrayerSection() {
+        populateCitySelectOptions();
+        const citySel = document.getElementById('citySelect');
+        const cityKey = state.city in CITIES ? state.city : 'manchester';
+        const city = CITIES[cityKey] || CITIES.manchester;
+        if (citySel) citySel.value = cityKey;
+
+        const todayKey = getLast7DayKeys()[0];
+        const dayLogs = (state.prayerLogsByDay && typeof state.prayerLogsByDay[todayKey] === 'object' && state.prayerLogsByDay[todayKey])
+          ? state.prayerLogsByDay[todayKey]
+          : {};
+        const nowMins = getCityCurrentMinutes(city);
+        const nowClock = getCityCurrentTimeFormatted(city);
+
+        const grid = document.getElementById('prayerTimesGrid');
+        if (grid) {
+          grid.innerHTML = '';
+          Object.entries(city.times).forEach(([name, time]) => {
+            const isObligatory = OBLIGATORY_PRAYERS.includes(name);
+            const prayerMins = parseTimeToMinutes(time);
+            const hasStarted = nowMins >= prayerMins;
+            const loggedAt = dayLogs[name];
+
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-3.5 flex flex-col justify-between gap-2.5';
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold text-[#f4ede0]/60">${name}</span>
+                  ${isObligatory ? `<span class="text-[10px] font-bold ${hasStarted ? 'text-emerald-300' : 'text-[#f4ede0]/45'}">${hasStarted ? 'Started' : `Starts ${time}`}</span>` : '<span class="text-[10px] font-bold text-[#f4ede0]/40">Sun Rise</span>'}
+                </div>
+                <div class="mt-1 text-lg font-extrabold text-[#fbe3a0]">${time}</div>
+              </div>
+            `;
+
+            if (isObligatory) {
+              const logBtn = document.createElement('button');
+              logBtn.type = 'button';
+              if (loggedAt) {
+                logBtn.className = 'w-full rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-xs font-extrabold text-emerald-200 cursor-default';
+                logBtn.textContent = `Logged at ${loggedAt} ✓`;
+              } else if (!hasStarted) {
+                logBtn.className = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/50 hover:border-[#f3c558]/35 cursor-pointer';
+                logBtn.textContent = `Log ${name} (Starts ${time})`;
+              } else {
+                logBtn.className = 'w-full rounded-xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3 py-1.5 text-xs font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer';
+                logBtn.textContent = `Log ${name} Completed`;
+              }
+
+              logBtn.addEventListener('click', () => {
+                if (loggedAt) {
+                  showStatus(`${name} already logged today at ${loggedAt}.`);
+                  return;
+                }
+                const freshMins = getCityCurrentMinutes(city);
+                const freshClock = getCityCurrentTimeFormatted(city);
+                if (freshMins < prayerMins) {
+                  showPopup(
+                    'Prayer Time Has Not Started',
+                    `${name} in ${city.label} begins at ${time}. Current local time in ${city.label} is ${freshClock}, so you cannot log ${name} until its start time has begun.`
+                  );
+                  return;
+                }
+                if (!state.prayerLogsByDay || typeof state.prayerLogsByDay !== 'object') {
+                  state.prayerLogsByDay = {};
+                }
+                const existingDay = Object.assign({}, state.prayerLogsByDay[todayKey]);
+                existingDay[name] = freshClock;
+                state.prayerLogsByDay[todayKey] = existingDay;
+                syncPrayerLogsToHabits(todayKey, name);
+                saveState();
+                renderAll();
+                showStatus(`Logged ${name} completed at ${freshClock} (${city.label}).`);
+              });
+
+              card.appendChild(logBtn);
+            }
+
+            grid.appendChild(card);
+          });
+        }
+
+        const bearing = Number(state.qiblaBearing) || 0;
+        const qInput = document.getElementById('qiblaBearingInput');
+        const qReadout = document.getElementById('qiblaReadout');
+        const qNeedle = document.getElementById('qiblaNeedle');
+        if (qInput) qInput.value = bearing;
+        if (qReadout) qReadout.textContent = `${bearing}° (${city.label} · Local ${nowClock})`;
+        if (qNeedle) qNeedle.style.transform = `rotate(${bearing}deg)`;
+      }
+
+      function getUserDhikrTotal(uname) {
+        const target = (uname || '').trim().toLowerCase();
+        if (!target) return 0;
+        if ((state.username || '').trim().toLowerCase() === target) {
+          const c = state.tasbihCounts || {};
+          return (Number(c.subhanallah) || 0) + (Number(c.alhamdulillah) || 0) + (Number(c.allahuakbar) || 0) + (Number(state.sharedDhikrUserAdded) || 0);
+        }
+        let seed = 0;
+        for (let i = 0; i < target.length; i++) seed = (seed * 29 + target.charCodeAt(i)) % 250;
+        return 33 + seed;
+      }
+
+      function addSharedDhikrEntry(amount, areaText) {
+        const cleanAmount = Math.floor(Number(amount) || 0);
+        if (!cleanAmount || cleanAmount <= 0) return;
+        const sharer = (state.username || '').trim() || 'Guest';
+        const area = String(areaText || '').trim() || 'Unspecified Area';
+        state.sharedDhikrUserAdded = (Number(state.sharedDhikrUserAdded) || 0) + cleanAmount;
+        if (!Array.isArray(state.sharedDhikrEntries)) state.sharedDhikrEntries = [];
+        state.sharedDhikrEntries.unshift({
+          id: `dhikr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          user: sharer,
+          area,
+          amount: cleanAmount
+        });
+        saveState();
+        renderDhikrSection();
+        renderWidgetSection();
+      }
+
+      function renderDhikrSection() {
+        const week = Math.max(1, Number(state.tasbihWeek) || 1);
+        const weekLabel = document.getElementById('dhikrWeekLabel');
+        if (weekLabel) weekLabel.textContent = `Week ${week}`;
+
+        const grid = document.getElementById('tasbihCardsGrid');
+        if (grid) {
+          grid.innerHTML = '';
+          TASBIH_ITEMS.forEach(item => {
+            const goal = item.baseGoal + (week - 1) * 5;
+            const current = Number((state.tasbihCounts && state.tasbihCounts[item.id]) || 0);
+            const pct = goal > 0 ? Math.min(100, Math.round((current / goal) * 100)) : 0;
+
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-4 flex flex-col justify-between gap-3';
+            card.innerHTML = `
+              <div>
+                <div class="text-right text-lg font-bold text-[#fbe3a0]">${item.arabic}</div>
+                <div class="mt-1 text-sm font-extrabold text-white">${item.translit}</div>
+                <div class="mt-0.5 text-xs text-[#f4ede0]/65">Goal: <strong class="text-[#fbe3a0]">${goal}</strong> · Count: <strong class="text-white">${current}</strong> (${pct}%)</div>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-[#f3c558] transition-all" style="width:${pct}%"></div>
+              </div>
+            `;
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'flex gap-2';
+
+            const incBtn = document.createElement('button');
+            incBtn.type = 'button';
+            incBtn.className = 'flex-1 rounded-xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] py-2 text-xs font-extrabold text-[#1f1302] hover:brightness-105 transition cursor-pointer';
+            incBtn.textContent = '+1 Count';
+            incBtn.addEventListener('click', () => {
+              if (!state.tasbihCounts || typeof state.tasbihCounts !== 'object') state.tasbihCounts = {};
+              state.tasbihCounts[item.id] = Number(state.tasbihCounts[item.id] || 0) + 1;
+              saveState();
+              renderDhikrSection();
+              renderWidgetSection();
+            });
+
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-[#f4ede0]/75 hover:bg-white/10 transition cursor-pointer';
+            resetBtn.textContent = 'Reset';
+            resetBtn.addEventListener('click', () => {
+              if (!state.tasbihCounts || typeof state.tasbihCounts !== 'object') state.tasbihCounts = {};
+              state.tasbihCounts[item.id] = 0;
+              saveState();
+              renderDhikrSection();
+              renderWidgetSection();
+            });
+
+            btnRow.appendChild(incBtn);
+            btnRow.appendChild(resetBtn);
+            card.appendChild(btnRow);
+            grid.appendChild(card);
+          });
+        }
+
+        const sharedTotalEl = document.getElementById('sharedDhikrTotal');
+        if (sharedTotalEl) {
+          const total = Number(state.sharedDhikrBase || 0) + Number(state.sharedDhikrUserAdded || 0);
+          sharedTotalEl.textContent = total.toLocaleString();
+        }
+
+        const wallEl = document.getElementById('sharedDhikrWallList');
+        if (wallEl) {
+          wallEl.innerHTML = '';
+          const entries = Array.isArray(state.sharedDhikrEntries) ? state.sharedDhikrEntries : [];
+          if (!entries.length) {
+            wallEl.innerHTML = '<div class="rounded-2xl border border-dashed border-white/15 bg-[#0b1430]/55 p-3 text-center text-xs text-[#f4ede0]/60">No shared dhikr yet. Type your area and amount above to post to the wall.</div>';
+          } else {
+            entries.forEach(entry => {
+              const row = document.createElement('div');
+              row.className = 'rounded-2xl border border-white/10 bg-[#0b1430]/85 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs';
+              row.innerHTML = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-[#fbe3a0]">@${entry.user || 'Guest'}</span>
+                  <span class="text-white/35">·</span>
+                  <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#f4ede0]/85">📍 ${entry.area || 'Unspecified Area'}</span>
+                </div>
+                <div class="font-extrabold text-emerald-300">Shared +${Number(entry.amount || 0).toLocaleString()}</div>
+              `;
+              wallEl.appendChild(row);
+            });
+          }
+        }
+      }
+
+      function renderFamilySection() {
+        const quotaNote = document.getElementById('familyQuotaNote');
+        const membersList = document.getElementById('familyMembersList');
+        const duaList = document.getElementById('duaWallList');
+        const members = Array.isArray(state.familyMembers) ? state.familyMembers : [];
+        const duas = Array.isArray(state.duas) ? state.duas : [];
+
+        if (quotaNote) {
+          quotaNote.textContent = `${members.length} registered family ${members.length === 1 ? 'member' : 'members'} connected by username.`;
+        }
+
+        if (membersList) {
+          membersList.innerHTML = '';
+          if (!members.length) {
+            membersList.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-white/15 bg-[#070b18]/60 p-4 text-center text-xs text-[#f4ede0]/60">No family members added yet. Enter a registered username above to add them.</div>';
+          } else {
+            members.forEach(member => {
+              const uname = member.username || 'member';
+              const dhikrTotal = getUserDhikrTotal(uname);
+              const card = document.createElement('div');
+              card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-3.5 flex items-center justify-between gap-3';
+
+              const info = document.createElement('div');
+              info.className = 'min-w-0';
+              info.innerHTML = `
+                <div class="truncate text-sm font-extrabold text-white">@${uname}</div>
+                <div class="mt-0.5 text-[11px] text-[#f4ede0]/60">${member.status || 'Family Member'} · Dhikr: <strong class="text-[#fbe3a0]">${dhikrTotal.toLocaleString()}</strong></div>
+              `;
+
+              const removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'shrink-0 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-[#f4ede0]/70 hover:bg-white/10 hover:text-white transition cursor-pointer';
+              removeBtn.textContent = 'Remove';
+              removeBtn.addEventListener('click', () => {
+                state.familyMembers = (state.familyMembers || []).filter(m => m.id !== member.id);
+                saveState();
+                renderFamilySection();
+                renderWidgetSection();
+                showStatus(`Removed @${uname} from Family Circle`);
+              });
+
+              card.appendChild(info);
+              card.appendChild(removeBtn);
+              membersList.appendChild(card);
+            });
+          }
+        }
+
+        if (duaList) {
+          duaList.innerHTML = '';
+          if (!duas.length) {
+            duaList.innerHTML = '<div class="rounded-2xl border border-dashed border-white/15 bg-[#070b18]/60 p-4 text-center text-xs text-[#f4ede0]/60">No duʿā posts yet. Share a duʿā request above for your family.</div>';
+          } else {
+            duas.forEach(dua => {
+              const row = document.createElement('div');
+              row.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-3.5 flex items-center justify-between gap-3';
+
+              const content = document.createElement('div');
+              content.className = 'min-w-0';
+              content.innerHTML = `
+                <div class="text-sm font-bold text-white break-words">${dua.text || ''}</div>
+                <div class="mt-1 text-[11px] text-[#f4ede0]/60">Posted by <strong class="text-[#fbe3a0]">@${dua.author || 'member'}</strong></div>
+              `;
+
+              const ameenBtn = document.createElement('button');
+              ameenBtn.type = 'button';
+              ameenBtn.className = 'shrink-0 rounded-xl border border-[#f3c558]/40 bg-[#f3c558]/15 px-3 py-1.5 text-xs font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer';
+              ameenBtn.textContent = `Āmīn (${Number(dua.ameen) || 0})`;
+              ameenBtn.addEventListener('click', () => {
+                dua.ameen = (Number(dua.ameen) || 0) + 1;
+                saveState();
+                renderFamilySection();
+              });
+
+              row.appendChild(content);
+              row.appendChild(ameenBtn);
+              duaList.appendChild(row);
+            });
+          }
+        }
+      }
+
+      function renderWidgetSection() {
+        const keys = getLast7DayKeys();
+        const todayKey = keys[0];
+        const todayHabits = getHabitsForDay(todayKey, state);
+        const checkedToday = Array.isArray(state.checksByDay[todayKey]) ? state.checksByDay[todayKey] : [];
+        const doneToday = todayHabits.filter(h => checkedToday.includes(h.id)).length;
+        const golden = isGoldenDay(todayKey, state);
+        const streak = computeStreak(state);
+        const city = CITIES[state.city] || CITIES.manchester;
+        const size = ['small', 'medium', 'large'].includes(state.widgetSize) ? state.widgetSize : 'small';
+
+        document.querySelectorAll('.widget-size-btn').forEach(btn => {
+          const active = btn.dataset.widgetSize === size;
+          btn.className = active
+            ? 'widget-size-btn rounded-xl border border-[#f3c558]/50 bg-[#f3c558]/20 px-3 py-1.5 text-xs font-extrabold text-[#fbe3a0] cursor-pointer'
+            : 'widget-size-btn rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-[#f4ede0]/80 cursor-pointer';
+        });
+
+        const gallery = document.getElementById('widgetsGalleryGrid');
+        if (!gallery) return;
+
+        const totalShared = Number(state.sharedDhikrBase || 0) + Number(state.sharedDhikrUserAdded || 0);
+        const tCounts = state.tasbihCounts || {};
+        const tasbihSum = (Number(tCounts.subhanallah) || 0) + (Number(tCounts.alhamdulillah) || 0) + (Number(tCounts.allahuakbar) || 0);
+        const enabledCount = Array.isArray(state.enabledFeatures) ? state.enabledFeatures.length : 0;
+        const totalDonations = (Array.isArray(state.donations) ? state.donations : []).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const latestDua = (Array.isArray(state.duas) && state.duas.length) ? state.duas[0].text : 'No duʿās posted yet.';
+
+        const widgetDetails = {
+          'w-streak': {
+            primary: `🔥 ${streak} ${streak === 1 ? 'Day' : 'Days'} Streak`,
+            secondary: golden ? '★ Golden Day Complete' : `${doneToday}/${todayHabits.length} habits done`,
+            extra: `7-day grid active · ${state.username || 'Guest'}`
+          },
+          'w-prayer': {
+            primary: `Fajr ${city.times.Fajr} · Maghrib ${city.times.Maghrib}`,
+            secondary: city.label,
+            extra: `Dhuhr ${city.times.Dhuhr} · Asr ${city.times.Asr} · Isha ${city.times.Isha}`
+          },
+          'w-qibla': {
+            primary: `🕋 ${Number(state.qiblaBearing) || 0}° Qibla`,
+            secondary: city.label,
+            extra: `Local time: ${getCityCurrentTimeFormatted(city)}`
+          },
+          'w-tasbih': {
+            primary: `📿 ${tasbihSum} Tasbīḥ Count`,
+            secondary: `Week ${Math.max(1, Number(state.tasbihWeek) || 1)} goals`,
+            extra: `Allāhu Akbar goal: ${34 + (Math.max(1, Number(state.tasbihWeek) || 1) - 1) * 5}`
+          },
+          'w-shared': {
+            primary: `🌐 ${totalShared.toLocaleString()} Shared`,
+            secondary: `+${Number(state.sharedDhikrUserAdded || 0).toLocaleString()} added by you`,
+            extra: 'Community dhikr counter live'
+          },
+          'w-habits': {
+            primary: `✨ ${doneToday} of ${todayHabits.length} Habits`,
+            secondary: golden ? 'Golden Day unlocked' : 'Keep going today',
+            extra: `Selected day: ${formatShortDate(state.selectedDayKey || todayKey)}`
+          },
+          'w-family': {
+            primary: `👨‍👩‍👧 ${(state.familyMembers || []).length} Family Members`,
+            secondary: 'Verified username circle',
+            extra: 'Track prayers & dhikr together'
+          },
+          'w-dua': {
+            primary: `🤲 ${(state.duas || []).length} Duʿā Posts`,
+            secondary: latestDua,
+            extra: 'Post & say Āmīn in Family & Duʿā'
+          },
+          'w-tools': {
+            primary: `⚡ ${enabledCount} / 100 Active`,
+            secondary: hasProAccess(state) ? 'Pro access enabled' : '50 Free & 50 £2.50 Pro',
+            extra: 'Browse all 100 features in catalog'
+          },
+          'w-donate': {
+            primary: `🕌 £${totalDonations.toFixed(2)} Pledged`,
+            secondary: `10% Palestine: £${(totalDonations * 0.1).toFixed(2)}`,
+            extra: 'Worldwide mosques + 10% Palestine'
+          }
+        };
+
+        const sizeClasses = {
+          small: {
+            card: 'p-3.5 rounded-2xl w-52 shrink-0',
+            primary: 'mt-2.5 text-sm font-extrabold text-white truncate',
+            secondary: 'mt-1 text-xs text-[#f4ede0]/70 truncate',
+            showExtra: false
+          },
+          medium: {
+            card: 'p-4 sm:p-5 rounded-3xl w-72 shrink-0',
+            primary: 'mt-3 text-base sm:text-lg font-extrabold text-white',
+            secondary: 'mt-1 text-xs sm:text-sm text-[#f4ede0]/75',
+            showExtra: true
+          },
+          large: {
+            card: 'p-5 sm:p-6 rounded-3xl w-96 shrink-0 min-h-[175px] flex flex-col justify-between',
+            primary: 'mt-3 text-xl sm:text-2xl font-extrabold text-white',
+            secondary: 'mt-1.5 text-sm text-[#f4ede0]/80',
+            showExtra: true
+          }
+        }[size];
+
+        gallery.innerHTML = '';
+        WIDGET_DEFINITIONS.forEach((def, index) => {
+          const info = widgetDetails[def.id] || { primary: def.title, secondary: '', extra: '' };
+          const card = document.createElement('div');
+          card.className = `border border-[#f3c558]/30 bg-[#070b18]/85 shadow-xl transition-all ${sizeClasses.card}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-[#f4ede0]/60 truncate">#${index + 1} · ${def.title}</span>
+                <span class="rounded-full bg-[#f3c558]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#fbe3a0] uppercase shrink-0">${size} · ${def.badge}</span>
+              </div>
+              <div class="${sizeClasses.primary}">${info.primary}</div>
+              <div class="${sizeClasses.secondary}">${info.secondary}</div>
+            </div>
+            ${sizeClasses.showExtra ? `<div class="mt-3 pt-2.5 border-t border-white/10 text-xs font-bold text-[#fbe3a0]">${info.extra}</div>` : ''}
+          `;
+          gallery.appendChild(card);
+        });
+      }
+
+      function renderFeaturesCatalogSection() {
+        const searchEl = document.getElementById('featureSearchInput');
+        const filterEl = document.getElementById('featureFilterSelect');
+        const summaryEl = document.getElementById('featuresCounterSummary');
+        const gridEl = document.getElementById('featuresCatalogGrid');
+        if (!gridEl) return;
+
+        const query = (state.featureSearch || '').trim().toLowerCase();
+        const filter = state.featureFilter || 'all';
+        const enabledSet = new Set(Array.isArray(state.enabledFeatures) ? state.enabledFeatures : []);
+        const isPro = hasProAccess(state);
+
+        if (searchEl && searchEl.value !== (state.featureSearch || '')) {
+          searchEl.value = state.featureSearch || '';
+        }
+        if (filterEl && filterEl.value !== filter) {
+          filterEl.value = filter;
+        }
+        if (summaryEl) {
+          summaryEl.textContent = `${enabledSet.size} of ${HUNDRED_FEATURES.length} features enabled (50 Free · 50 Pro)`;
+        }
+
+        const filtered = HUNDRED_FEATURES.filter(item => {
+          const isDone = enabledSet.has(item.id);
+          if (filter === 'free' && item.pro) return false;
+          if (filter === 'pro' && !item.pro) return false;
+          if (filter === 'done' && !isDone) return false;
+          if (!query) return true;
+          return (
+            item.title.toLowerCase().includes(query) ||
+            item.category.toLowerCase().includes(query) ||
+            String(item.number).includes(query)
+          );
+        });
+
+        gridEl.innerHTML = '';
+        if (!filtered.length) {
+          gridEl.innerHTML = '<div class="col-span-full rounded-2xl border border-white/10 bg-[#070b18]/75 p-4 text-center text-xs text-[#f4ede0]/65">No matching features found.</div>';
+          return;
+        }
+
+        filtered.forEach(item => {
+          const isDone = enabledSet.has(item.id);
+          const locked = item.pro && !isPro;
+          const card = document.createElement('div');
+          card.className = [
+            'flex items-center justify-between gap-2.5 rounded-2xl border p-3 transition',
+            isDone ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-white/10 bg-[#070b18]/75 hover:border-[#f3c558]/35'
+          ].join(' ');
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+
+          const topMeta = document.createElement('div');
+          topMeta.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'text-[10px] font-extrabold text-[#f4ede0]/45';
+          numSpan.textContent = `#${item.number}`;
+
+          const catSpan = document.createElement('span');
+          catSpan.className = 'rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#f4ede0]/70';
+          catSpan.textContent = item.category;
+
+          topMeta.appendChild(numSpan);
+          topMeta.appendChild(catSpan);
+
+          if (item.pro) {
+            const proSpan = document.createElement('span');
+            proSpan.className = 'pro-pill rounded-full px-1.5 py-0.5 text-[9px] font-extrabold';
+            proSpan.textContent = 'PRO · £2.50';
+            topMeta.appendChild(proSpan);
+          }
+
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'mt-1 truncate text-xs font-bold text-white';
+          titleDiv.textContent = item.title;
+
+          info.appendChild(topMeta);
+          info.appendChild(titleDiv);
+
+          const actionBtn = document.createElement('button');
+          actionBtn.type = 'button';
+          actionBtn.className = locked
+            ? 'shrink-0 rounded-xl border border-[#f3c558]/45 bg-[#f3c558]/15 px-2.5 py-1.5 text-[11px] font-extrabold text-[#fbe3a0] hover:bg-[#f3c558]/25 transition cursor-pointer'
+            : isDone
+              ? 'shrink-0 rounded-xl bg-emerald-500 px-2.5 py-1.5 text-[11px] font-extrabold text-[#07130b] hover:brightness-105 transition cursor-pointer'
+              : 'shrink-0 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-[#f4ede0]/85 hover:border-[#f3c558]/40 transition cursor-pointer';
+          actionBtn.textContent = locked ? 'Unlock £2.50' : (isDone ? 'Enabled ✓' : 'Enable');
+
+          actionBtn.addEventListener('click', () => {
+            if (locked) {
+              const proModal = document.getElementById('proModal');
+              if (proModal) proModal.classList.remove('hidden');
+              showStatus(`"${item.title}" is a Pro feature (£2.50).`);
+              return;
+            }
+            const nextSet = new Set(Array.isArray(state.enabledFeatures) ? state.enabledFeatures : []);
+            if (nextSet.has(item.id)) {
+              nextSet.delete(item.id);
+              showStatus(`Disabled "${item.title}"`);
+            } else {
+              nextSet.add(item.id);
+              showStatus(`Enabled "${item.title}"`);
+            }
+            state.enabledFeatures = Array.from(nextSet);
+            saveState();
+            renderFeaturesCatalogSection();
+            renderWidgetSection();
+          });
+
+          card.appendChild(info);
+          card.appendChild(actionBtn);
+          gridEl.appendChild(card);
+        });
+      }
+
+      function renderDonationSection() {
+        const customInp = document.getElementById('customDonationInput');
+        const customVal = customInp && customInp.value ? Number(customInp.value) : 0;
+        const activeAmount = customVal > 0 ? customVal : selectedDonationAmount;
+
+        document.querySelectorAll('.donation-amt-btn').forEach(btn => {
+          const amt = Number(btn.dataset.donationAmount) || 0;
+          const isSelected = customVal <= 0 && amt === selectedDonationAmount;
+          btn.className = isSelected
+            ? 'donation-amt-btn rounded-2xl border border-[#f3c558] bg-[#f3c558]/20 px-4 py-2 text-xs font-extrabold text-[#fbe3a0] cursor-pointer'
+            : 'donation-amt-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-extrabold text-white hover:border-[#f3c558]/50 cursor-pointer';
+        });
+
+        const list = Array.isArray(state.donations) ? state.donations : [];
+        const total = list.reduce((sum, item) => sum + (Number(item && item.amount) || 0), 0);
+        const mosquesShare = total * 0.9;
+        const palestineShare = total * 0.1;
+
+        const totalEl = document.getElementById('donationTotalDisplay');
+        const mosquesEl = document.getElementById('donationMosquesDisplay');
+        const palestineEl = document.getElementById('donationPalestineDisplay');
+        if (totalEl) totalEl.textContent = `£${total.toFixed(2)}`;
+        if (mosquesEl) mosquesEl.textContent = `£${mosquesShare.toFixed(2)}`;
+        if (palestineEl) palestineEl.textContent = `£${palestineShare.toFixed(2)}`;
+
+        const pledgeBtn = document.getElementById('pledgeDonationBtn');
+        if (pledgeBtn) {
+          pledgeBtn.textContent = activeAmount > 0 ? `Record Pledge (£${activeAmount.toFixed(0)})` : 'Record Pledge';
+        }
+
+        const historyEl = document.getElementById('donationHistoryList');
+        if (historyEl) {
+          historyEl.innerHTML = '';
+          if (!list.length) {
+            historyEl.innerHTML = '<div class="rounded-2xl border border-dashed border-white/15 bg-[#070b18]/55 p-3.5 text-center text-xs text-[#f4ede0]/60">No pledges recorded yet. Select an amount and click Record Pledge.</div>';
+          } else {
+            list.slice().reverse().forEach(entry => {
+              const amt = Number(entry.amount) || 0;
+              const pal = (amt * 0.1).toFixed(2);
+              const row = document.createElement('div');
+              row.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs';
+              row.innerHTML = `
+                <div>
+                  <span class="font-extrabold text-white">£${amt.toFixed(2)}</span>
+                  <span class="mx-1.5 text-white/30">·</span>
+                  <span class="font-bold text-[#fbe3a0]">@${entry.by || state.username || 'member'}</span>
+                  ${entry.note ? `<span class="mx-1.5 text-white/30">·</span><span class="text-[#f4ede0]/70">${entry.note}</span>` : ''}
+                </div>
+                <div class="text-[11px] font-bold text-emerald-300">10% Palestine: £${pal} · We donate our own money</div>
+              `;
+              historyEl.appendChild(row);
+            });
+          }
+        }
+      }
+
+      function renderAuthScreen() {
+        const entryScreen = document.getElementById('authEntryScreen');
+        const appShell = document.getElementById('appShell');
+        const isLoggedIn = Boolean((state.username || '').trim());
+
+        if (entryScreen) entryScreen.classList.toggle('hidden', isLoggedIn);
+        if (appShell) appShell.classList.toggle('hidden', !isLoggedIn);
+
+        const signupBtn = document.getElementById('entryModeSignupBtn');
+        const loginBtn = document.getElementById('entryModeLoginBtn');
+        const hintEl = document.getElementById('entryAuthHint');
+        const submitBtn = document.getElementById('entrySubmitBtn');
+
+        if (signupBtn && loginBtn) {
+          signupBtn.className = entryMode === 'signup'
+            ? 'rounded-xl py-2 text-xs font-extrabold transition cursor-pointer bg-[#f3c558] text-[#1c1202]'
+            : 'rounded-xl py-2 text-xs font-extrabold transition cursor-pointer text-[#f4ede0]/75 hover:text-white';
+          loginBtn.className = entryMode === 'login'
+            ? 'rounded-xl py-2 text-xs font-extrabold transition cursor-pointer bg-[#f3c558] text-[#1c1202]'
+            : 'rounded-xl py-2 text-xs font-extrabold transition cursor-pointer text-[#f4ede0]/75 hover:text-white';
+        }
+        if (hintEl) {
+          hintEl.textContent = entryMode === 'signup'
+            ? 'Create an account with a username and password (at least 5 characters each).'
+            : 'Log in with your saved username and password (at least 5 characters each).';
+        }
+        if (submitBtn) {
+          submitBtn.textContent = entryMode === 'signup' ? 'Create Account & Enter' : 'Log In to SabrGrid';
+        }
+
+        const listWrap = document.getElementById('savedAccountsListWrap');
+        const listEl = document.getElementById('savedAccountsList');
+        const accounts = loadAccounts();
+        const accountKeys = Object.keys(accounts);
+        if (listWrap && listEl) {
+          listWrap.classList.toggle('hidden', accountKeys.length === 0);
+          listEl.innerHTML = '';
+          accountKeys.forEach(k => {
+            const acc = accounts[k];
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-[#fbe3a0] hover:border-[#f3c558]/50 cursor-pointer';
+            chip.textContent = `@${acc.username || k}`;
+            chip.addEventListener('click', () => {
+              entryMode = 'login';
+              const uInp = document.getElementById('entryUsernameInput');
+              const pInp = document.getElementById('entryPasswordInput');
+              if (uInp) uInp.value = acc.username || k;
+              if (pInp) pInp.focus();
+              renderAuthScreen();
+            });
+            listEl.appendChild(chip);
+          });
+        }
+      }
+
+      function completeAuthentication(rawUsername, rawPassword, mode = 'login') {
+        const username = String(rawUsername || '').trim();
+        const password = String(rawPassword || '');
+        if (username.length < 5) {
+          showPopup('Username Too Short', 'Username must be at least 5 characters long.');
+          return;
+        }
+        if (password.length < 5) {
+          showPopup('Password Too Short', 'Password must be at least 5 characters long.');
+          return;
+        }
+
+        const key = username.toLowerCase();
+        const accounts = loadAccounts();
+
+        if (mode === 'signup') {
+          if (accounts[key]) {
+            showPopup('Username Taken', `An account with username "${username}" already exists. Switch to Log In instead.`);
+            return;
+          }
+          const newUserId = generateUserId(username);
+          const isSabrGridOwner = key === 'sabrgrid';
+          accounts[key] = {
+            username,
+            password,
+            userId: newUserId,
+            proUnlocked: isSabrGridOwner
+          };
+          saveAccounts(accounts);
+
+          state.username = username;
+          state.userId = newUserId;
+          state.proUnlocked = isSabrGridOwner;
+          saveState();
+          setActiveTab('habits');
+          safeRenderAll();
+          showStatus(`Welcome to SabrGrid, @${username} (ID: ${newUserId})`);
+          return;
+        }
+
+        const existing = accounts[key];
+        if (!existing) {
+          showPopup('Account Not Found', `No account found for "${username}". Switch to Sign Up to create it.`);
+          return;
+        }
+        if (existing.password !== password) {
+          showPopup('Incorrect Password', `The password entered for "${username}" does not match.`);
+          return;
+        }
+
+        if (!existing.userId || key === 'sabrgrid') {
+          existing.userId = generateUserId(username);
+        }
+        if (key === 'sabrgrid') {
+          existing.proUnlocked = true;
+        }
+        saveAccounts(accounts);
+
+        state.username = existing.username || username;
+        state.userId = existing.userId;
+        state.proUnlocked = Boolean(existing.proUnlocked || key === 'sabrgrid');
+        saveState();
+        setActiveTab(state.activeTab || 'habits');
+        safeRenderAll();
+        showStatus(`Signed in as @${state.username}`);
+      }
+
+      function logoutUser() {
+        state.username = '';
+        state.userId = '';
+        state.proUnlocked = false;
+        saveState();
+        const accModal = document.getElementById('accountModal');
+        if (accModal) accModal.classList.add('hidden');
+        const uInp = document.getElementById('entryUsernameInput');
+        const pInp = document.getElementById('entryPasswordInput');
+        if (uInp) uInp.value = '';
+        if (pInp) pInp.value = '';
+        safeRenderAll();
+        showStatus('Logged out');
+      }
+
+      function renderAll() {
+        const streakEl = document.getElementById('headerStreakValue');
+        if (streakEl) {
+          const streak = computeStreak(state);
+          streakEl.textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+        }
+        renderAuthScreen();
+        renderAccountAndProUI();
+        renderHabitsSection();
+        renderPrayerSection();
+        renderDhikrSection();
+        renderFamilySection();
+        renderQuranSection();
+        renderWidgetSection();
+        renderFeaturesCatalogSection();
+        renderDonationSection();
+      }
+
+      function safeRenderAll() {
+        try {
+          renderAll();
+        } catch (err) {
+          console.error('SabrGrid render error:', err);
+          try {
+            renderFeaturesCatalogSection();
+          } catch (_) {}
+        }
+      }
+
+      function setActiveTab(tabName) {
+        const validTabs = ['habits', 'prayer', 'dhikr', 'family', 'quran', 'widget', 'tools', 'donate'];
+        const targetTab = validTabs.includes(tabName) ? tabName : 'habits';
+        state.activeTab = targetTab;
+        saveState();
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === targetTab;
+          btn.className = isActive
+            ? 'tab-btn shrink-0 rounded-2xl bg-gradient-to-r from-[#f7d98b] to-[#d9a441] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-[#1f1302] shadow transition cursor-pointer'
+            : 'tab-btn shrink-0 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#f4ede0]/75 hover:bg-white/10 hover:text-white transition cursor-pointer';
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
+        });
+
+        if (targetTab === 'tools') {
+          renderFeaturesCatalogSection();
+        }
+        if (targetTab === 'quran') {
+          renderQuranSection();
+        }
+      }
+
+      const QURAN_SURAH_NAMES = [
+        'Al-Fatihah', 'Al-Baqarah', 'Ali \'Imran', 'An-Nisa', 'Al-Ma\'idah', 'Al-An\'am', 'Al-A\'raf', 'Al-Anfal',
+        'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', 'Ar-Ra\'d', 'Ibrahim', 'Al-Hijr', 'An-Nahl',
+        'Al-Isra', 'Al-Kahf', 'Maryam', 'Taha', 'Al-Anbiya', 'Al-Hajj', 'Al-Mu\'minun', 'An-Nur',
+        'Al-Furqan', 'Ash-Shu\'ara', 'An-Naml', 'Al-Qasas', 'Al-\'Ankabut', 'Ar-Rum', 'Luqman', 'As-Sajdah',
+        'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin', 'As-Saffat', 'Sad', 'Az-Zumar', 'Ghafir',
+        'Fussilat', 'Ash-Shura', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah', 'Al-Ahqaf', 'Muhammad', 'Al-Fath',
+        'Al-Hujurat', 'Qaf', 'Adh-Dhariyat', 'At-Tur', 'An-Najm', 'Al-Qamar', 'Ar-Rahman', 'Al-Waqi\'ah',
+        'Al-Hadid', 'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saff', 'Al-Jumu\'ah', 'Al-Munafiqun', 'At-Taghabun',
+        'At-Talaq', 'At-Tahrim', 'Al-Mulk', 'Al-Qalam', 'Al-Haqqah', 'Al-Ma\'arij', 'Nuh', 'Al-Jinn',
+        'Al-Muzzammil', 'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba', 'An-Nazi\'at', '\'Abasa',
+        'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin', 'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq', 'Al-A\'la', 'Al-Ghashiyah',
+        'Al-Fajr', 'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duhaa', 'Ash-Sharh', 'At-Tin', 'Al-\'Alaq',
+        'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', 'Al-\'Adiyat', 'Al-Qari\'ah', 'At-Takathur', 'Al-\'Asr', 'Al-Humazah',
+        'Al-Fil', 'Quraysh', 'Al-Ma\'un', 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas',
+        'Al-Falaq', 'An-Nas'
+      ];
+      const quranCache = {};
+      let activeQuranFetchId = 0;
+
+      function populateQuranSelect() {
+        const sel = document.getElementById('quranSurahSelect');
+        if (!sel || sel.options.length === QURAN_SURAH_NAMES.length) return;
+        sel.innerHTML = '';
+        QURAN_SURAH_NAMES.forEach((name, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx + 1);
+          opt.textContent = `${idx + 1}. ${name}`;
+          sel.appendChild(opt);
+        });
+      }
+
+      async function renderQuranSection() {
+        populateQuranSelect();
+        const surahNum = Math.max(1, Math.min(114, Number(state.quranSurah) || 1));
+        state.quranSurah = surahNum;
+        const showTranslation = state.quranShowTranslation !== false;
+
+        const sel = document.getElementById('quranSurahSelect');
+        if (sel) sel.value = String(surahNum);
+
+        const toggleBtn = document.getElementById('quranToggleTranslationBtn');
+        if (toggleBtn) {
+          toggleBtn.textContent = showTranslation ? 'Hide Translation' : 'Show Translation';
+        }
+
+        const headerTitle = document.getElementById('quranSurahHeaderTitle');
+        const headerMeta = document.getElementById('quranSurahHeaderMeta');
+        const container = document.getElementById('quranVersesContainer');
+        if (!container) return;
+
+        if (headerTitle) {
+          headerTitle.textContent = `${surahNum}. ${QURAN_SURAH_NAMES[surahNum - 1] || 'Surah'}`;
+        }
+
+        const renderVerses = (data) => {
+          if (headerTitle) {
+            headerTitle.textContent = `${data.number}. ${data.englishName} · ${data.arabicName}`;
+          }
+          if (headerMeta) {
+            headerMeta.textContent = `${data.revelationType} · ${data.verses.length} āyāt · Sahih International`;
+          }
+          container.innerHTML = '';
+          data.verses.forEach(v => {
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl border border-white/10 bg-[#070b18]/80 p-4 space-y-2.5';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full border border-[#f3c558]/30 bg-[#f3c558]/10 px-2.5 py-0.5 text-[11px] font-extrabold text-[#fbe3a0]">${data.number}:${v.numberInSurah}</span>
+              </div>
+              <div dir="rtl" class="text-right text-xl sm:text-2xl leading-loose font-bold text-[#fbe3a0]">${v.arabic}</div>
+              ${showTranslation ? `<div class="border-t border-white/10 pt-2.5 text-xs sm:text-sm leading-relaxed text-[#f4ede0]/85">${v.translation}</div>` : ''}
+            `;
+            container.appendChild(card);
+          });
+        };
+
+        if (quranCache[surahNum]) {
+          renderVerses(quranCache[surahNum]);
+          return;
+        }
+
+        if (headerMeta) headerMeta.textContent = 'Loading surah...';
+        container.innerHTML = '<div class="rounded-2xl border border-white/10 bg-[#070b18]/75 p-6 text-center text-xs text-[#f4ede0]/70">Loading Arabic text &amp; English translation...</div>';
+
+        const fetchId = ++activeQuranFetchId;
+        try {
+          const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,en.sahih`);
+          if (!res.ok) throw new Error('Network response was not ok');
+          const json = await res.json();
+          if (fetchId !== activeQuranFetchId) return;
+          const ar = json && json.data && json.data[0];
+          const en = json && json.data && json.data[1];
+          if (!ar || !en || !Array.isArray(ar.ayahs)) throw new Error('Invalid Quran response');
+
+          const parsed = {
+            number: ar.number,
+            englishName: ar.englishName,
+            arabicName: ar.name,
+            revelationType: ar.revelationType,
+            verses: ar.ayahs.map((a, i) => ({
+              numberInSurah: a.numberInSurah,
+              arabic: a.text,
+              translation: (en.ayahs[i] && en.ayahs[i].text) ? en.ayahs[i].text : ''
+            }))
+          };
+          quranCache[surahNum] = parsed;
+          renderVerses(parsed);
+        } catch (err) {
+          if (fetchId !== activeQuranFetchId) return;
+          if (headerMeta) headerMeta.textContent = 'Unable to load right now.';
+          container.innerHTML = '<div class="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 text-center text-xs text-[#fbe3a0]">Could not fetch the Qurʾān text right now. Please check your internet connection and try again.</div>';
+        }
+      }
+
+      function bindEvent(id, eventName, handler) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(eventName, handler);
+      }
+
+      function resetPasswordVisibility(inputId, btnId) {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (inp) inp.type = 'password';
+        if (btn) {
+          btn.textContent = 'Show';
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      function bindPasswordToggle(btnId, inputId) {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        if (!btn || !inp) return;
+        btn.addEventListener('click', () => {
+          const isHidden = inp.type === 'password';
+          inp.type = isHidden ? 'text' : 'password';
+          btn.textContent = isHidden ? 'Hide' : 'Show';
+          btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        });
+      }
+
+      bindPasswordToggle('toggleEntryPasswordBtn', 'entryPasswordInput');
+      bindPasswordToggle('toggleModalPasswordBtn', 'modalPasswordInput');
+
+      // Entry Auth Bindings
+      bindEvent('entryModeSignupBtn', 'click', () => {
+        entryMode = 'signup';
+        renderAuthScreen();
+      });
+      bindEvent('entryModeLoginBtn', 'click', () => {
+        entryMode = 'login';
+        renderAuthScreen();
+      });
+      bindEvent('entryAuthForm', 'submit', e => {
+        e.preventDefault();
+        const u = document.getElementById('entryUsernameInput');
+        const p = document.getElementById('entryPasswordInput');
+        completeAuthentication(u ? u.value : '', p ? p.value : '', entryMode);
+      });
+
+      // Navigation Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // Header & Modals
+      bindEvent('closePopupMessageBtn', 'click', () => {
+        const m = document.getElementById('popupMessageModal');
+        if (m) m.classList.add('hidden');
+      });
+      bindEvent('headerLogoutBtn', 'click', logoutUser);
+      bindEvent('logoutBtn', 'click', logoutUser);
+      bindEvent('openAccountModalBtn', 'click', () => {
+        const m = document.getElementById('accountModal');
+        const uInp = document.getElementById('modalUsernameInput');
+        const pInp = document.getElementById('modalPasswordInput');
+        if (uInp) uInp.value = state.username || '';
+        if (pInp) pInp.value = '';
+        resetPasswordVisibility('modalPasswordInput', 'toggleModalPasswordBtn');
+        if (m) m.classList.remove('hidden');
+      });
+      bindEvent('closeAccountModalBtn', 'click', () => {
+        const m = document.getElementById('accountModal');
+        if (m) m.classList.add('hidden');
+      });
+      bindEvent('modalSignupBtn', 'click', () => {
+        const u = document.getElementById('modalUsernameInput');
+        const p = document.getElementById('modalPasswordInput');
+        completeAuthentication(u ? u.value : '', p ? p.value : '', 'signup');
+        const m = document.getElementById('accountModal');
+        if (m && (state.username || '').trim()) m.classList.add('hidden');
+      });
+      bindEvent('modalLoginBtn', 'click', () => {
+        const u = document.getElementById('modalUsernameInput');
+        const p = document.getElementById('modalPasswordInput');
+        completeAuthentication(u ? u.value : '', p ? p.value : '', 'login');
+        const m = document.getElementById('accountModal');
+        if (m && (state.username || '').trim()) m.classList.add('hidden');
+      });
+
+      bindEvent('openProModalBtn', 'click', () => {
+        const m = document.getElementById('proModal');
+        if (m) m.classList.remove('hidden');
+      });
+      bindEvent('closeProModalBtn', 'click', () => {
+        const m = document.getElementById('proModal');
+        if (m) m.classList.add('hidden');
+      });
+      bindEvent('confirmUnlockProBtn', 'click', () => {
+        state.proUnlocked = true;
+        const accounts = loadAccounts();
+        const key = (state.username || '').trim().toLowerCase();
+        if (key && accounts[key]) {
+          accounts[key].proUnlocked = true;
+          saveAccounts(accounts);
+        }
+        saveState();
+        safeRenderAll();
+        const m = document.getElementById('proModal');
+        if (m) m.classList.add('hidden');
+        showStatus('SabrGrid Pro (£2.50) unlocked!');
+      });
+
+      // Habits Bindings
+      bindEvent('addHabitForm', 'submit', e => {
+        e.preventDefault();
+        const emojiInp = document.getElementById('habitEmojiInput');
+        const titleInp = document.getElementById('habitTitleInput');
+        const title = titleInp ? titleInp.value.trim() : '';
+        if (!title) {
+          showStatus('Enter a habit name first.');
+          return;
+        }
+        const emoji = (emojiInp && emojiInp.value.trim()) ? emojiInp.value.trim() : '✨';
+        state.habits.push({
+          id: `h-custom-${Date.now()}`,
+          emoji,
+          title
+        });
+        if (titleInp) titleInp.value = '';
+        saveState();
+        safeRenderAll();
+        showStatus(`Added "${title}"`);
+      });
+
+      bindEvent('resetDemoBtn', 'click', () => {
+        const preservedUser = state.username;
+        const preservedUserId = state.userId;
+        const preservedPro = state.proUnlocked;
+        state = createDefaultState();
+        state.username = preservedUser;
+        state.userId = preservedUserId;
+        state.proUnlocked = preservedPro;
+        saveState();
+        setActiveTab('habits');
+        safeRenderAll();
+        showStatus('Reset SabrGrid data to defaults');
+      });
+
+      // Prayer & Qibla Bindings
+      bindEvent('citySelect', 'change', e => {
+        const nextCity = e.target.value;
+        state.city = nextCity;
+        if (CITIES[nextCity]) {
+          state.qiblaBearing = CITIES[nextCity].qibla;
+        }
+        saveState();
+        renderPrayerSection();
+        renderWidgetSection();
+      });
+      bindEvent('qiblaBearingInput', 'input', e => {
+        const val = Math.max(0, Math.min(359, Number(e.target.value) || 0));
+        state.qiblaBearing = val;
+        saveState();
+        renderPrayerSection();
+      });
+
+      // Dhikr Bindings
+      bindEvent('dhikrWeekPrev', 'click', () => {
+        state.tasbihWeek = Math.max(1, (Number(state.tasbihWeek) || 1) - 1);
+        saveState();
+        renderDhikrSection();
+      });
+      bindEvent('dhikrWeekNext', 'click', () => {
+        state.tasbihWeek = (Number(state.tasbihWeek) || 1) + 1;
+        saveState();
+        renderDhikrSection();
+      });
+      bindEvent('addSharedDhikr10Btn', 'click', () => {
+        const areaInp = document.getElementById('sharedDhikrAreaInput');
+        addSharedDhikrEntry(10, areaInp ? areaInp.value : '');
+        showStatus('Shared +10 dhikr to the wall');
+      });
+      bindEvent('addSharedDhikr100Btn', 'click', () => {
+        const areaInp = document.getElementById('sharedDhikrAreaInput');
+        addSharedDhikrEntry(100, areaInp ? areaInp.value : '');
+        showStatus('Shared +100 dhikr to the wall');
+      });
+      bindEvent('customSharedDhikrForm', 'submit', e => {
+        e.preventDefault();
+        const areaInp = document.getElementById('sharedDhikrAreaInput');
+        const amtInp = document.getElementById('customSharedDhikrInput');
+        const area = areaInp ? areaInp.value.trim() : '';
+        const amount = amtInp ? Math.floor(Number(amtInp.value)) : 0;
+        if (!area) {
+          showPopup('Area Required', 'Type your area before sharing to the community dhikr wall.');
+          return;
+        }
+        if (!amount || amount <= 0) {
+          showPopup('Enter a Valid Amount', 'Type how many dhikr you shared (1 or more).');
+          return;
+        }
+        addSharedDhikrEntry(amount, area);
+        if (amtInp) amtInp.value = '';
+        showStatus(`Shared +${amount.toLocaleString()} from ${area}`);
+      });
+
+      // Family & Dua Bindings
+      bindEvent('addFamilyByUsernameForm', 'submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('familyUsernameInput');
+        const uname = inp ? inp.value.trim().replace(/^@+/, '') : '';
+        if (!uname) {
+          showPopup('Username Required', 'Enter a username to search for a user account.');
+          return;
+        }
+        const accounts = loadAccounts();
+        const foundAccount = accounts[uname.toLowerCase()];
+        if (!foundAccount) {
+          showPopup('User Not Found', `No user account with username "${uname}" was found on this device.`);
+          return;
+        }
+        const alreadyAdded = (state.familyMembers || []).some(
+          m => (m.username || '').toLowerCase() === uname.toLowerCase()
+        );
+        if (alreadyAdded) {
+          showPopup('Already in Family Circle', `@${foundAccount.username || uname} is already in your Family Circle.`);
+          return;
+        }
+        state.familyMembers.push({
+          id: `fam-${Date.now()}`,
+          username: foundAccount.username || uname,
+          userId: foundAccount.userId || '',
+          status: 'Verified Family Member'
+        });
+        if (inp) inp.value = '';
+        saveState();
+        renderFamilySection();
+        showStatus(`Found and added @${foundAccount.username || uname} to Family Circle`);
+      });
+
+      bindEvent('duaForm', 'submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('duaInput');
+        const txt = inp ? inp.value.trim() : '';
+        if (!txt) {
+          showStatus('Write a duʿā first.');
+          return;
+        }
+        state.duas.unshift({
+          id: `dua-${Date.now()}`,
+          author: state.username || 'member',
+          text: txt,
+          ameen: 1
+        });
+        if (inp) inp.value = '';
+        saveState();
+        renderFamilySection();
+        showStatus('Posted to Family Duʿā Wall');
+      });
+
+      // Widget Bindings
+      document.querySelectorAll('.widget-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.widgetSize = btn.dataset.widgetSize || 'small';
+          saveState();
+          renderWidgetSection();
+        });
+      });
+
+      // Quran Bindings
+      bindEvent('quranSurahSelect', 'change', e => {
+        state.quranSurah = Math.max(1, Math.min(114, Number(e.target.value) || 1));
+        saveState();
+        renderQuranSection();
+      });
+      bindEvent('quranPrevSurahBtn', 'click', () => {
+        state.quranSurah = Math.max(1, (Number(state.quranSurah) || 1) - 1);
+        saveState();
+        renderQuranSection();
+      });
+      bindEvent('quranNextSurahBtn', 'click', () => {
+        state.quranSurah = Math.min(114, (Number(state.quranSurah) || 1) + 1);
+        saveState();
+        renderQuranSection();
+      });
+      bindEvent('quranToggleTranslationBtn', 'click', () => {
+        state.quranShowTranslation = state.quranShowTranslation === false;
+        saveState();
+        renderQuranSection();
+      });
+
+      // 100 Features Bindings
+      bindEvent('featureSearchInput', 'input', e => {
+        state.featureSearch = e.target.value || '';
+        saveState();
+        renderFeaturesCatalogSection();
+      });
+      bindEvent('featureFilterSelect', 'change', e => {
+        state.featureFilter = e.target.value || 'all';
+        renderFeaturesCatalogSection();
+      });
+
+      // Donation Bindings
+      document.querySelectorAll('.donation-amt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDonationAmount = Number(btn.dataset.donationAmount) || 25;
+          const customInp = document.getElementById('customDonationInput');
+          if (customInp) customInp.value = '';
+          renderDonationSection();
+        });
+      });
+      bindEvent('pledgeDonationBtn', 'click', () => {
+        const customInp = document.getElementById('customDonationInput');
+        const noteInp = document.getElementById('demoPledgeNoteInput');
+        const customVal = customInp && customInp.value ? Number(customInp.value) : 0;
+        const amount = customVal > 0 ? customVal : selectedDonationAmount;
+        if (!amount || amount <= 0) {
+          showStatus('Enter a valid donation amount.');
+          return;
+        }
+        const note = noteInp ? noteInp.value.trim() : '';
+        pendingPledge = { amount, note };
+
+        const amtLabel = document.getElementById('bankDemoAmountLabel');
+        const userInp = document.getElementById('pledgeUsernameInput');
+        const idInp = document.getElementById('pledgeUserIdInput');
+        const modal = document.getElementById('bankDemoModal');
+        if (amtLabel) amtLabel.textContent = `£${amount.toFixed(2)}`;
+        if (userInp) userInp.value = state.username || '';
+        if (idInp) idInp.value = state.userId || '';
+        if (modal) modal.classList.remove('hidden');
+      });
+
+      bindEvent('closeBankDemoModalBtn', 'click', () => {
+        pendingPledge = null;
+        const modal = document.getElementById('bankDemoModal');
+        if (modal) modal.classList.add('hidden');
+      });
+
+      bindEvent('bankDemoForm', 'submit', e => {
+        e.preventDefault();
+        if (!pendingPledge) return;
+        const userInp = document.getElementById('pledgeUsernameInput');
+        const idInp = document.getElementById('pledgeUserIdInput');
+        const enteredUser = userInp ? userInp.value.trim() : '';
+        const enteredId = idInp ? idInp.value.trim() : '';
+
+        if (!enteredUser || !enteredId) {
+          showStatus('Enter both your username and User ID to confirm.');
+          return;
+        }
+        if (state.username && enteredUser.toLowerCase() !== state.username.toLowerCase()) {
+          showStatus(`Username must match your signed-in account (${state.username}).`);
+          return;
+        }
+        if (state.userId && enteredId.toUpperCase() !== state.userId.toUpperCase()) {
+          showStatus(`User ID must match your account User ID (${state.userId}).`);
+          return;
+        }
+
+        const customInp = document.getElementById('customDonationInput');
+        const noteInp = document.getElementById('demoPledgeNoteInput');
+        const combinedNote = pendingPledge.note
+          ? `${pendingPledge.note} · ID ${enteredId.toUpperCase()}`
+          : `ID ${enteredId.toUpperCase()}`;
+
+        state.donations.push({
+          id: `don-${Date.now()}`,
+          amount: pendingPledge.amount,
+          note: combinedNote,
+          by: enteredUser
+        });
+
+        pendingPledge = null;
+        if (customInp) customInp.value = '';
+        if (noteInp) noteInp.value = '';
+        const modal = document.getElementById('bankDemoModal');
+        if (modal) modal.classList.add('hidden');
+
+        saveState();
+        renderDonationSection();
+        renderWidgetSection();
+        showStatus(`Pledge recorded for ${enteredUser} (${enteredId.toUpperCase()}) — we donate our own money!`);
+      });
+
+      // Initial Boot
+      setActiveTab(state.activeTab || 'habits');
+      safeRenderAll();
+    })();
+  </script>
+</body>
+</html>
