@@ -1506,7 +1506,7 @@
           selectedDayKey: dayKeys[0],
           habits,
           checksByDay,
-          city: 'manchester',
+          city: 'makkah',
           customLocation: null,
           qiblaBearing: 118,
           prayerLogsByDay: {},
@@ -2104,8 +2104,8 @@
             times: computePrayerTimesForCoords(lat, lon, tzOffset)
           };
         }
-        const cityKey = state.city in CITIES ? state.city : 'manchester';
-        return CITIES[cityKey] || CITIES.manchester;
+        const cityKey = state.city in CITIES ? state.city : 'makkah';
+        return CITIES[cityKey] || CITIES.makkah;
       }
 
       function getCityCurrentMinutes(cityObj) {
@@ -2691,7 +2691,7 @@
       function renderPrayerSection() {
         const citySel = document.getElementById('citySelect');
         const loc = getActiveLocationProfile();
-        const cityKey = state.city in CITIES ? state.city : 'manchester';
+        const cityKey = state.city in CITIES ? state.city : 'makkah';
 
         if (citySel) {
           citySel.innerHTML = '';
