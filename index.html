@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SabrGrid — Salah, Dhikr, Habits, Family &amp; Donations</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" href="https://yt3.ggpht.com/Jqo7-vTbRoA_PXlL7HrroAr8f_l3XEEEqZ7tPCVj6PmNvAwO_w_49HuIh6vh9RxOEQrmpJRyyg=s600-c-k-c0x00ffffff-no-rj-rp-mo">
+  <link rel="apple-touch-icon" href="https://yt3.ggpht.com/Jqo7-vTbRoA_PXlL7HrroAr8f_l3XEEEqZ7tPCVj6PmNvAwO_w_49HuIh6vh9RxOEQrmpJRyyg=s600-c-k-c0x00ffffff-no-rj-rp-mo">
 <meta name="description" content="Prayer times, Qibla, tasbih dhikr goals, habits, golden days, family circle, 100 features, widgets, and mosque donations on SabrGrid.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0b1430">
@@ -412,6 +413,105 @@
         <button type="button" data-tab="contact" class="tab-btn shrink-0 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer">✉️ Contact</button>
       </nav>
     </header>
+    <!-- RAMADAN EVENT: 30 Lanterns (self-contained; delete up to END to remove) -->
+    <section id="sgRamadan" hidden aria-label="Ramadan event">
+      <style>
+        #sgRamadan{margin-top:1rem;padding:1.25rem;border-radius:1.5rem;border:1px solid rgba(247,217,139,.4);background:radial-gradient(90% 120% at 100% 0%,rgba(122,74,158,.45),transparent 65%),#131a3d;color:var(--text)}
+        #sgRamadan h2{margin:0;font:700 clamp(1.6rem,5vw,2.4rem)/1.1 Georgia,serif;color:var(--gold1)}
+        #sgRamadan p{margin:.5rem 0 0;font-size:.85rem;color:var(--text2);max-width:60ch}
+        #sgRamadan .rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6rem,1fr));gap:.4rem;margin-top:1rem}
+        #sgRamadan .rl button{height:3.4rem;border-radius:50% 50% 8px 8px/45% 45% 8px 8px;border:1px solid rgba(247,217,139,.35);background:rgba(5,7,15,.5);color:var(--text);font-weight:800;cursor:pointer}
+        #sgRamadan .rl button.odd{border:2px dashed var(--gold1)}
+        #sgRamadan .rl button.lit{background:linear-gradient(#fff0bd,#d9a441);color:#1f1302;box-shadow:0 0 16px rgba(247,217,139,.6)}
+        #sgRamadan .rl button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
+        #sgRamadan .rl button:disabled{opacity:.35;cursor:default}
+        #sgRamadan label{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;font-size:.9rem;cursor:pointer}
+        #sgRamadan input{width:1.1rem;height:1.1rem;accent-color:#d9a441}
+        #sgRamadan select{margin-left:.4rem;background:#0b1430;color:var(--text);border:1px solid rgba(255,255,255,.2);border-radius:.5rem;padding:.2rem}
+      </style>
+      <h2></h2>
+      <p class="rs"></p>
+      <div class="rt"></div>
+      <div class="rl"></div>
+      <p>Moon sighting<select aria-label="Moon sighting adjustment"><option value="-1">1 day earlier</option><option value="0">Calendar date</option><option value="1">1 day later</option></select></p>
+    </section>
+    <script>
+    (function () {
+      var box = document.getElementById('sgRamadan');
+      var q = function (s) { return box.querySelector(s); };
+      var DEEDS = ['I fasted today', 'I read some Qur’an', 'I gave charity or made duʿā for someone'];
+      var preview = parseInt(new URLSearchParams(location.search).get('ramadan'), 10);
+      var picked = 0, stamp = '';
+      function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+      function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function user() { return String(get('sabrgrid_state_v1', {}).username || 'guest').toLowerCase(); }
+      var fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' });
+      function hijri(date) {
+        var o = {};
+        fmt.formatToParts(date).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+        return o;
+      }
+      function shifted(n) {
+        var d = new Date(); d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + n - get('sabrgrid_ramadan_offset', 0));
+        return d;
+      }
+      function render() {
+        var h = hijri(shifted(0)), day = 0, wait = 0, year = h.year;
+        if (preview >= 1 && preview <= 30) { day = preview; year = 'preview'; }
+        else if (h.month === 9) day = h.day;
+        else {
+          while (wait < 400 && hijri(shifted(wait)).month !== 9) wait++;
+          if (wait >= 400) return;
+          year = hijri(shifted(wait)).year;
+        }
+        var eid = !day && h.month === 10 && h.day <= 3;
+        var key = 'sabrgrid_ramadan_' + year + '_' + user();
+        var log = get(key, {});
+        if (!picked || picked > day) picked = day;
+        var lit = Object.keys(log).filter(function (n) { return log[n].length === 3; }).length;
+        box.hidden = false;
+        q('select').value = get('sabrgrid_ramadan_offset', 0);
+        q('h2').textContent = eid ? 'Eid Mubārak' : day ? 'Ramadan, day ' + day : wait + (wait === 1 ? ' day' : ' days') + ' until Ramadan';
+        q('.rs').textContent = eid ? 'Taqabbal Allāhu minnā wa minkum. May Allah accept from us and from you.'
+          : day ? lit + ' of 30 lanterns lit. Complete all three to light a day’s lantern.' + (day > 20 ? ' You are in the last ten nights: seek Laylat al-Qadr.' : '')
+          : '30 lanterns, one for each day. Do three good deeds in a day to light its lantern. They open when Ramadan begins.';
+        q('.rt').innerHTML = '';
+        q('.rl').innerHTML = '';
+        if (eid) return;
+        if (day) DEEDS.forEach(function (text, i) {
+          var label = document.createElement('label'), c = document.createElement('input');
+          c.type = 'checkbox';
+          c.checked = (log[picked] || []).indexOf(i) > -1;
+          c.onchange = function () {
+            var a = (log[picked] || []).filter(function (x) { return x !== i; });
+            if (c.checked) a.push(i);
+            log[picked] = a; put(key, log); render();
+            q('.rt').querySelectorAll('input')[i].focus();
+          };
+          label.append(c, text + (picked === day ? '' : ' (day ' + picked + ')'));
+          q('.rt').appendChild(label);
+        });
+        for (var n = 1; n <= 30; n++) (function (n) {
+          var b = document.createElement('button'), on = (log[n] || []).length === 3;
+          b.type = 'button'; b.textContent = n; b.disabled = n > day;
+          b.className = (on ? 'lit ' : '') + (n > 20 && n % 2 ? 'odd' : '');
+          b.setAttribute('aria-pressed', n === picked);
+          b.setAttribute('aria-label', 'Day ' + n + (on ? ', lantern lit' : ''));
+          b.onclick = function () { picked = n; render(); };
+          q('.rl').appendChild(b);
+        })(n);
+      }
+      q('select').onchange = function (e) { put('sabrgrid_ramadan_offset', Number(e.target.value)); picked = 0; render(); };
+      function watch() {
+        var s = user() + new Date().toDateString();
+        if (s !== stamp) { stamp = s; picked = 0; render(); }
+      }
+      try { watch(); setInterval(watch, 2000); } catch (e) { box.hidden = true; }
+    })();
+    </script>
+    <!-- END RAMADAN EVENT -->
+
 
     <!-- TAB 1: HABITS & GOLDEN DAY GRID -->
     <section id="tab-habits" class="tab-panel mt-4 space-y-4">
